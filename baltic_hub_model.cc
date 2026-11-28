@@ -117,33 +117,36 @@ class GeneratorLodi : public Event {
     double stredni_interval_h;
     unsigned long pocet_jerabu;
     unsigned long pocet_teu;
-    double stredni_vykladka_h;
+    double vykladka_min;
+    double vykladka_max;
 
 public:
     GeneratorLodi(const char* typ,
                  double interval_h,
                  unsigned long jeraby,
                  unsigned long teu_pocet,
-                 double vykladka_h)
+                 double vykladka_min,
+                 double vykladka_max)
         : nazev_typu(typ),
           stredni_interval_h(interval_h),
           pocet_jerabu(jeraby),
           pocet_teu(teu_pocet),
-          stredni_vykladka_h(vykladka_h) {}
+          vykladka_min(vykladka_min), 
+          vykladka_max(vykladka_max){}
 
     void Behavior() override {
-        (new Lod(nazev_typu, pocet_jerabu, pocet_teu, stredni_vykladka_h))->Activate();
+        (new Lod(nazev_typu, pocet_jerabu, pocet_teu, vykladka_min, vykladka_max))->Activate();
         Activate(Time + Exponential(stredni_interval_h));
     }
 };
 
 int main() {
-    Init(0, 10000);
+    Init(0, 1000);
 
-    (new GeneratorLodi("Oceanska", INTERVAL_OCEAN_H, JERABU_OCEAN, TEU_OCEAN, VYKLADKA_OCEAN_H))
+    (new GeneratorLodi("Oceanska", INTERVAL_OCEAN_H, JERABU_OCEAN, TEU_OCEAN, VYKLADKA_OCEAN_MIN, VYKLADKA_OCEAN_MAX))
         ->Activate(Time + Exponential(INTERVAL_OCEAN_H));
 
-    (new GeneratorLodi("Feeder", INTERVAL_FEEDER_H, JERABU_FEEDER, TEU_FEEDER, VYKLADKA_FEEDER_H))
+    (new GeneratorLodi("Feeder", INTERVAL_FEEDER_H, JERABU_FEEDER, TEU_FEEDER, VYKLADKA_FEEDER_MIN, VYKLADKA_FEEDER_MAX))
         ->Activate(Time + Exponential(INTERVAL_FEEDER_H));
 
     Run();
