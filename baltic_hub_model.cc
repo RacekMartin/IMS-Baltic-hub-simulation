@@ -2,21 +2,21 @@
 
 constexpr unsigned long KAPACITA_KOTVISTE = 6;
 constexpr unsigned long KAPACITA_JERABU = 21;
-constexpr unsigned long KAPACITA_PLOCHY_TEU = 97600;
+constexpr unsigned long KAPACITA_PLOCHY_TEU = 55000;
 
 constexpr double INTERVAL_OCEAN_H = 33.06;
 constexpr double INTERVAL_FEEDER_H = 17.59;
 
-constexpr double VYKLADKA_OCEAN_MIN = 112.39;
-constexpr double VYKLADKA_OCEAN_MAX = 131.12;
-constexpr double VYKLADKA_FEEDER_MIN = 17.90;
-constexpr double VYKLADKA_FEEDER_MAX = 20.88;
+constexpr double VYKLADKA_OCEAN_MIN = 30.0;         // 4 200 TEU / (4 jeřáby * 35 pohybů/h)
+constexpr double VYKLADKA_OCEAN_MAX = 42.0;         // 4 200 TEU / (4 jeřáby * 25 pohybů/h)
+constexpr double VYKLADKA_FEEDER_MIN = 7.2;         // 550 TEU / (2 jeřáby * 38 pohybů/h)
+constexpr double VYKLADKA_FEEDER_MAX = 11.0;
 
 constexpr unsigned long JERABU_OCEAN = 4;
 constexpr unsigned long JERABU_FEEDER = 2;
 
-constexpr unsigned long TEU_OCEAN = 15734;
-constexpr unsigned long TEU_FEEDER = 1253;
+constexpr unsigned long TEU_OCEAN = 4200;
+constexpr unsigned long TEU_FEEDER = 550;
 
 constexpr unsigned long TEU_KONTEJNER = 1;
 
@@ -26,7 +26,7 @@ constexpr double P_SKEN = 0.70, P_FYZ_KONTROLA = 0.30;
 constexpr double CAKANIE_ZAKAZNIK_H = 119.0;
 constexpr double P_KAMION = 0.65, P_VLAK = 0.35;
 
-constexpr unsigned long VLAK_KAPACITA = 52, KAMION_KAPACITA = 1;
+constexpr unsigned long VLAK_KAPACITA = 75, KAMION_KAPACITA = 1;
 
 Store Kotviste("Kotviste", KAPACITA_KOTVISTE);
 Store Jerab("Jerab", KAPACITA_JERABU);
@@ -52,7 +52,7 @@ class Kontejner : public Process {
             Wait(Uniform(24, 72));
         }
     }
-    else if (linka < P_ZLUTA){
+    else if (linka < P_CERVENA + P_ZLUTA){
         Wait(Uniform(2, 24));
     }
     else{
@@ -69,15 +69,17 @@ class Kontejner : public Process {
             Passivate();
         }
         else{
-            for (unsigned long i = 0; i < VLAK_KAPACITA; i++){
+            for (unsigned long i = 0; i < VLAK_KAPACITA - 1; i++){
                 Process *p = (Process *)VlakFronta.GetFirst();
                 p->Activate();
             }
             Leave(VolnaPlocha, VLAK_KAPACITA);
         }
-        // Dwell time
-        DobaLezania(Time - zaciatok);
+    } else{
+        Leave(VolnaPlocha, KAMION_KAPACITA);
     }
+    // Dwell time
+    DobaLezania(Time - zaciatok);
   }
 };
 
@@ -101,7 +103,7 @@ public:
         Enter(VolnaPlocha, pocet_teu);
         Enter(Jerab, pocet_jerabu);
 
-        Wait(Uniform(vykladka_min, 1.2 * vykladka_max));
+        Wait(Uniform(vykladka_min, vykladka_max));
 
         Leave(Jerab, pocet_jerabu);
         Leave(Kotviste, 1);
@@ -141,7 +143,9 @@ public:
 };
 
 int main() {
-    Init(0, 1000);
+    Print("Simulacia pristavu\n");
+    SetCalendar("cq"); 
+    Init(0, 10000);
 
     (new GeneratorLodi("Oceanska", INTERVAL_OCEAN_H, JERABU_OCEAN, TEU_OCEAN, VYKLADKA_OCEAN_MIN, VYKLADKA_OCEAN_MAX))
         ->Activate(Time + Exponential(INTERVAL_OCEAN_H));
@@ -154,5 +158,6 @@ int main() {
     Kotviste.Output();
     Jerab.Output();
     VolnaPlocha.Output();
+    DobaLezania.Output();
     return 0;
 }
