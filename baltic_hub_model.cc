@@ -3,80 +3,106 @@
 Facility Linka("Linka");
 
 
-Store Kotviste(6);
-Store Jerab(21);
-Store VolnaPlocha(97600);
+constexpr unsigned long KAPACITA_KOTVISTE   = 6;
+constexpr unsigned long KAPACITA_JERABU     = 21;
+constexpr unsigned long KAPACITA_PLOCHY_TEU = 97600;
+
+constexpr double INTERVAL_OCEAN_H  = 33.06;
+constexpr double INTERVAL_FEEDER_H = 17.59;
+
+constexpr double VYKLADKA_OCEAN_H  = 44.0;
+constexpr double VYKLADKA_FEEDER_H = 11.5;
+
+constexpr unsigned long JERABU_OCEAN  = 4;
+constexpr unsigned long JERABU_FEEDER = 2;
+
+constexpr unsigned long TEU_OCEAN  = 15734;
+constexpr unsigned long TEU_FEEDER = 1253;
+
+constexpr unsigned long TEU_KONTEJNER = 1;
+
+
+
+Store Kotviste(KAPACITA_KOTVISTE);
+Store Jerab(KAPACITA_JERABU);
+Store VolnaPlocha(KAPACITA_PLOCHY_TEU);
 
 class Kontejner : public Process {
   void Behavior() override {
 
 
-    Leave(VolnaPlocha, 1);
+    Leave(VolnaPlocha, TEU_KONTEJNER);
   }
 };
 
 
-class OceanskaLod : public Process {
-  void Behavior() override {
-    Enter(Kotviste, 1);
-    Enter(Jerab, 4);
-    Enter(VolnaPlocha, 15734);
+class Lod : public Process {
+    const char* nazev_typu;
+    unsigned long pocet_jerabu;
+    unsigned long pocet_teu;
+    double stredni_vykladka_h;
 
+public:
+    Lod(const char* typ, unsigned long jeraby, unsigned long teu_pocet, double vykladka_h)
+        : nazev_typu(typ),
+          pocet_jerabu(jeraby),
+          pocet_teu(teu_pocet),
+          stredni_vykladka_h(vykladka_h) {}
 
-    Wait(Exponential(44.0));
+    void Behavior() override {
+        Enter(Kotviste, 1);
+        Enter(Jerab, pocet_jerabu);
+        Enter(VolnaPlocha, pocet_teu);
 
-    Leave(Jerab, 4);
-    Leave(Kotviste, 1);
+        Wait(Exponential(stredni_vykladka_h));
 
-    for (int i = 0; i < 15734; i++) {
-      (new Kontejner)->Activate();
+        Leave(Jerab, pocet_jerabu);
+        Leave(Kotviste, 1);
+
+        for (unsigned long i = 0; i < pocet_teu; ++i) {
+            (new Kontejner)->Activate();
+        }
     }
-  }
 };
 
-class FeederLod : public Process {
-  void Behavior() override {
-    Enter(Kotviste, 1);
-    Enter(Jerab, 2);
-    Enter(VolnaPlocha, 1253);
+class GeneratorLodi : public Event {
+    const char* nazev_typu;
+    double stredni_interval_h;
+    unsigned long pocet_jerabu;
+    unsigned long pocet_teu;
+    double stredni_vykladka_h;
 
+public:
+    GeneratorLodi(const char* typ,
+                 double interval_h,
+                 unsigned long jeraby,
+                 unsigned long teu_pocet,
+                 double vykladka_h)
+        : nazev_typu(typ),
+          stredni_interval_h(interval_h),
+          pocet_jerabu(jeraby),
+          pocet_teu(teu_pocet),
+          stredni_vykladka_h(vykladka_h) {}
 
-    Wait(Exponential(11.5));
-
-
-    Leave(Jerab, 2);
-    Leave(Kotviste, 1);
-
-    for (int i = 0; i < 1253; i++) {
-      (new Kontejner)->Activate();
+    void Behavior() override {
+        (new Lod(nazev_typu, pocet_jerabu, pocet_teu, stredni_vykladka_h))->Activate();
+        Activate(Time + Exponential(stredni_interval_h));
     }
-    
-  }
-};
-
-class GenOceanskaLod : public Event {
-  void Behavior() override {
-    (new OceanskaLod)->Activate();
-
-    Activate(Time + Exponential (33.06));
-  }
-};
-
-class GenFeederLod : public Event {
-  void Behavior() override {
-    (new FeederLod)->Activate();
-
-    Activate(Time + Exponential(17.59));
-  }
 };
 
 int main() {
-  Init(0, 1000);
-  
-  (new GenOceanskaLod)->Activate(Time + Exponential(33.0));
-  (new GenFeederLod)->Activate(Time + Exponential(18.0));
+    Init(0, 10000);
 
+    (new GeneratorLodi("Oceanska", INTERVAL_OCEAN_H, JERABU_OCEAN, TEU_OCEAN, VYKLADKA_OCEAN_H))
+        ->Activate(Time + Exponential(INTERVAL_OCEAN_H));
 
-  Run();
-  Linka.Output();
+    (new GeneratorLodi("Feeder", INTERVAL_FEEDER_H, JERABU_FEEDER, TEU_FEEDER, VYKLADKA_FEEDER_H))
+        ->Activate(Time + Exponential(INTERVAL_FEEDER_H));
+
+    Run();
+
+    Kotviste.Output();
+    Jerab.Output();
+    VolnaPlocha.Output();
+    return 0;
 }
