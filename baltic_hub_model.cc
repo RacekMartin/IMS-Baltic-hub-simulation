@@ -23,9 +23,9 @@ constexpr unsigned long TEU_KONTEJNER = 1;
 
 
 
-Store Kotviste(KAPACITA_KOTVISTE);
-Store Jerab(KAPACITA_JERABU);
-Store VolnaPlocha(KAPACITA_PLOCHY_TEU);
+Store Kotviste("Kotviste", KAPACITA_KOTVISTE);
+Store Jerab("Jerab", KAPACITA_JERABU);
+Store VolnaPlocha("VolnaPlocha", KAPACITA_PLOCHY_TEU);
 
 class Kontejner : public Process {
   void Behavior() override {
@@ -54,7 +54,7 @@ public:
         Enter(Jerab, pocet_jerabu);
         Enter(VolnaPlocha, pocet_teu);
 
-
+        // +- 20 %
         Wait(Uniform(0.8 * stredni_vykladka_h, 1.2 * stredni_vykladka_h));
 
         Leave(Jerab, pocet_jerabu);
