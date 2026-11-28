@@ -7,8 +7,10 @@ constexpr unsigned long KAPACITA_PLOCHY_TEU = 97600;
 constexpr double INTERVAL_OCEAN_H = 33.06;
 constexpr double INTERVAL_FEEDER_H = 17.59;
 
-constexpr double VYKLADKA_OCEAN_H = 44.0;
-constexpr double VYKLADKA_FEEDER_H = 11.5;
+constexpr double VYKLADKA_OCEAN_MIN = 112.39;
+constexpr double VYKLADKA_OCEAN_MAX = 131.12;
+constexpr double VYKLADKA_FEEDER_MIN = 17.90;
+constexpr double VYKLADKA_FEEDER_MAX = 20.88;
 
 constexpr unsigned long JERABU_OCEAN = 4;
 constexpr unsigned long JERABU_FEEDER = 2;
@@ -83,22 +85,23 @@ class Lod : public Process {
     const char* nazev_typu;
     unsigned long pocet_jerabu;
     unsigned long pocet_teu;
-    double stredni_vykladka_h;
+    double vykladka_min;
+    double vykladka_max;
 
 public:
-    Lod(const char* typ, unsigned long jeraby, unsigned long teu_pocet, double vykladka_h)
+    Lod(const char* typ, unsigned long jeraby, unsigned long teu_pocet, double vykladka_min, double vykladka_max)
         : nazev_typu(typ),
           pocet_jerabu(jeraby),
           pocet_teu(teu_pocet),
-          stredni_vykladka_h(vykladka_h) {}
+          vykladka_min(vykladka_min),
+          vykladka_max(vykladka_max) {}
 
     void Behavior() override {
         Enter(Kotviste, 1);
         Enter(VolnaPlocha, pocet_teu);
         Enter(Jerab, pocet_jerabu);
 
-        // +- 20 %
-        Wait(Uniform(0.8 * stredni_vykladka_h, 1.2 * stredni_vykladka_h));
+        Wait(Uniform(vykladka_min, 1.2 * vykladka_max));
 
         Leave(Jerab, pocet_jerabu);
         Leave(Kotviste, 1);
