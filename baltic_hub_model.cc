@@ -1,40 +1,83 @@
 #include "simlib.h"
 
-Facility Linka("Linka");
-
-
-constexpr unsigned long KAPACITA_KOTVISTE   = 6;
-constexpr unsigned long KAPACITA_JERABU     = 21;
+constexpr unsigned long KAPACITA_KOTVISTE = 6;
+constexpr unsigned long KAPACITA_JERABU = 21;
 constexpr unsigned long KAPACITA_PLOCHY_TEU = 97600;
 
-constexpr double INTERVAL_OCEAN_H  = 33.06;
+constexpr double INTERVAL_OCEAN_H = 33.06;
 constexpr double INTERVAL_FEEDER_H = 17.59;
 
-constexpr double VYKLADKA_OCEAN_H  = 44.0;
+constexpr double VYKLADKA_OCEAN_H = 44.0;
 constexpr double VYKLADKA_FEEDER_H = 11.5;
 
-constexpr unsigned long JERABU_OCEAN  = 4;
+constexpr unsigned long JERABU_OCEAN = 4;
 constexpr unsigned long JERABU_FEEDER = 2;
 
-constexpr unsigned long TEU_OCEAN  = 15734;
+constexpr unsigned long TEU_OCEAN = 15734;
 constexpr unsigned long TEU_FEEDER = 1253;
 
 constexpr unsigned long TEU_KONTEJNER = 1;
 
+constexpr double P_ZELENA = 0.86, P_ZLUTA = 0.095, P_CERVENA = 0.045;
+constexpr double P_SKEN = 0.70, P_FYZ_KONTROLA = 0.30;
 
+constexpr double CAKANIE_ZAKAZNIK_H = 119.0;
+constexpr double P_KAMION = 0.65, P_VLAK = 0.35;
+
+constexpr unsigned long VLAK_KAPACITA = 52, KAMION_KAPACITA = 1;
 
 Store Kotviste("Kotviste", KAPACITA_KOTVISTE);
 Store Jerab("Jerab", KAPACITA_JERABU);
 Store VolnaPlocha("VolnaPlocha", KAPACITA_PLOCHY_TEU);
 
+// Tak ako to mame teraz vlak odvezie kontajnery az ked ich bude 52
+Queue VlakFronta("Kontajnery cakaju na vlak");
+// Zobrazuje kolko kontajnerol lezalo v odkladovej plocha v jednotlive dni pocas 30 dni
+Histogram DobaLezania("Doba lezania [h]", 0, 24, 30);
+
 class Kontejner : public Process {
   void Behavior() override {
-
-
-    Leave(VolnaPlocha, TEU_KONTEJNER);
+    double zaciatok = Time;
+    double linka = Random();
+    
+    if (linka < P_CERVENA){
+        double typ_kontroly = Random();
+        
+        if (typ_kontroly < P_SKEN){
+            Wait(Uniform(8, 36));
+        }
+        else{
+            Wait(Uniform(24, 72));
+        }
+    }
+    else if (linka < P_ZLUTA){
+        Wait(Uniform(2, 24));
+    }
+    else{
+        Wait(Uniform(1, 3));
+    }
+    
+    Wait(Exponential(CAKANIE_ZAKAZNIK_H));
+    
+    double typ_prepravy = Random();
+    if (typ_prepravy < P_VLAK){
+        // Prirad kontajner do fronty alebo vlak odnesie vsetky kontajnery cakajuce vo fronte
+        if (VlakFronta.Length() + 1 < VLAK_KAPACITA){
+            VlakFronta.Insert(this);
+            Passivate();
+        }
+        else{
+            for (unsigned long i = 0; i < VLAK_KAPACITA; i++){
+                Process *p = (Process *)VlakFronta.GetFirst();
+                p->Activate();
+            }
+            Leave(VolnaPlocha, VLAK_KAPACITA);
+        }
+        // Dwell time
+        DobaLezania(Time - zaciatok);
+    }
   }
 };
-
 
 class Lod : public Process {
     const char* nazev_typu;
@@ -51,8 +94,8 @@ public:
 
     void Behavior() override {
         Enter(Kotviste, 1);
-        Enter(Jerab, pocet_jerabu);
         Enter(VolnaPlocha, pocet_teu);
+        Enter(Jerab, pocet_jerabu);
 
         // +- 20 %
         Wait(Uniform(0.8 * stredni_vykladka_h, 1.2 * stredni_vykladka_h));
