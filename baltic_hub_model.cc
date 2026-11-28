@@ -54,7 +54,8 @@ public:
         Enter(Jerab, pocet_jerabu);
         Enter(VolnaPlocha, pocet_teu);
 
-        Wait(Exponential(stredni_vykladka_h));
+
+        Wait(Uniform(0.8 * stredni_vykladka_h, 1.2 * stredni_vykladka_h));
 
         Leave(Jerab, pocet_jerabu);
         Leave(Kotviste, 1);
