@@ -168,3 +168,101 @@ stroje na ploše a brána, rozdělení doby vyzvednutí z reálných dat).
 
 ## Literatura
 Všechny zdroje z 1.1 a z tabulky v 3.3, každý s odkazem a datem přístupu.
+
+------------------------------------------------------------------------------------
+
+# MR poznamky
+
+- T3 bol slávnostne otvorený v júni 2025 a v plnej prevádzke od novembra 2025.
+- Dalej predpokladam, ze 1TEU = 1kontajner.
+
+- Dolezite je si uvedomit, ze nie cela kapacita lode (TEU) sa vylozi pri zastaveni v pristave,
+  nenasiel som vsak ziadne ciselne hodnoty, takze neviem nikjako odhadnut kolko% z toho sa vylozi - odhad 50%
+- To kolko zeriavov potrabuje na vykladku dany typ lode som tiez nikde nenasiel, vymysleli sme si to,
+  neviem ci by nebolo lepsie spravit, ze potrebuja aspon jeden a moze zozrat max to cislo co sme si pre
+  kazdy vymysleli. Takto totizto nemoze byt lod vykladana, ak nie je volny presny pocet zeriavov.
+  Moze to byt zjednodusenie, no zasadne to neodrza podla mna realitu a mzoe to skreslit vysledky
+- Cakanie na zakaznika a doba lezania (dwll time) nie je ta ista ciselna hodnota.
+  Doba ležania je celý čas od vyloženia kontajnera z lode po jeho odvoz z terminálu.
+  Zahŕňa teda clo, čakanie na zákazníka aj nakládku! Preto Exp(119h) by malo byt znizene o dobu clenia, ak to
+  chceme modelovat tak ako to mame
+- reshuffeling spomaluje dobu vykladky, nie cakanie na zakaznika tak ako to modelujeme teraz
+
+## Nasledujuce ciselne udaje zrdojov sa vztahuju ku roku 2025 (idealne november a neskor)
+
+Za rok spracoval 763 vessel: 265 were deep-sea vessels, 498 other - v nasom priapde feeders
+Kedze rok ma 8760hodin, tak toto su casy spracovania: 33,06 h, 17,59 h
+Ide o priemer za celý rok a predpokladá sa rovnomerné rozloženie príchodov!
+T3 fungoval naplno až od novembra 2025, takže v druhej polovici roka mohlo lodí chodiť viac, ale jebeme na to.
+https://www.marinepoland.com/baltic-hub-23-increase-in-throughput-recorded-in-2025-2292
+
+PSA (vlastnik Baltci Hub) uvadza kontajnerové kotviská: 6, dĺžku nábrežia 2 017 m, nábrežné žeriavy: 21
+https://www.globalpsa.com/wp-content/uploads/2026/04/BALTIC-HUB.pdf
+
+Toto je oficialna baltichub stranka, kde som sa preklikal ku ciselnym udajom prevseliake picoviny ako: pocet roznych typov zeriavov,
+kolaji... a hlaven STORAGE CAPACITY 97 600TEU - berieme 50% pretoze neriesime export a prazdne kontajnery
+https://baltichub.com/en/terminal-specifications
+
+Kapacity lodi (oceanskych aj feederov), ktore kotvia v pristave su rozne, nasiel som udaj o nejakej velkej ktora ma vyse 24 000 TEU,
+ale tetno zdroj vyzera viac doveryhodne a je nieco medzi tym, co mame v PS a maximom: 
+oceanska lod = 16 464 TEU
+feeder = 1 100 TEU
+https://baltichub.com/en/news/albatros-new-ocean-service-at-baltic-hub
+https://baltichub.com/en/news/new-one-service-in-gdansk
+
+Pri hladani ciselnych udajov pre dobu vykladky jednotlivych lodi som nenasiel ziadne udaj vseobece, nie este to pre rok 2025.
+Calude sa vsak snazil nieco cookovat z alesovych zdrojov:
+V tomto clanku z roku 2025 je uvedeny vykon zeriavov pred a po zmene kotvenia: 27,1 pohyb/hodina; 31,0 pohyb/hodina
+Vedeli by sme to nejako prepocitat na nase cisla, ak ales bude suhlasit s tym, co tu mam napisane, aby sme mali aspon priblizny prehlad.
+Znovu vsak vychadzame z predpokladu, ze 1 TEU = 1 kontajner = 1 pohyb
+https://mostwiedzy.pl/pl/publication/download/1/simulation-based-approach-to-a-more-efficient-handling-strategy-for-a-container-terminal-storage-yar_98781.pdf
+
+Podľa Európskej komisie pri importe podlieha dokladovej kontrole približne 5 % colných vyhlásení a fyzickej kontrole približne 3,2 %.
+Tento dokument je vsak z roku 2020, takze ak mame cisla pouzite v PS podlozene nejakym novsim dokumentom, tak mozeme pouzit to, inak
+sa mozeme skusit drzat tohoto a cisla aj tak budeme skusat upravit pri jednotlivych simulaciach.
+https://taxation-customs.ec.europa.eu/system/files/2020-10/201028_single_window_impact.pdf
+Nakoniec sme pouzili hodnoty z tohoto zdroju:
+https://www.pravst.unist.hr/Portals/0/adam/ContentBlocks/6iQddcCofkib6ZVk9lB9sg/Body/014.-Ladislav-Hrabcak-Martin-Jurasek-327-342.pdf
+
+Nikde som sa nedopatral k informacii v akom pomere sa rozdeluje zelena, zlta a cervena linka.
+Rovnako som nenasiel ani to, v akom pomere sa rozdeluje cervena linka na sken a kontrolu.
+Nakoniec sa drzim hodnot 70:30, ktore sme odhadli len tak lebo preco nie - hypoteza.
+
+Nenasiel som nikde, kolko moze trvat zelena, zlta a cervena kontrola. Mozeme to uviest ako hypotezu, tie casy co su tam, sme nejako
+ziskali cez vikend poacas hovoru. Jednu vec co som vsak nasiel je:
+  V tonto texte colnik hovori, ze fyzicka kontrola kontajneru na 100% by tvala v pohode aj 2 dni. Dalej pvoedal, ze kovli modernym skenom to za 2-3miunty zoskenuju,
+  ale potom nejaku neurcitu dobu trva zhodnotenie, ci je vsetko ok. Je z roku 2018 tho. 
+  https://radiogdansk.pl/wiadomosci/2018/01/15/przeswietla-kontenery-i-poinformuja-czy-jest-w-nich-kontrabanda-nowoczesne-skanery-w-gdanskim-i-gdynskim-porcie/
+Nakoniec sme sa rozhodli pre hodnoty podla tychto linkov. Nevztahuju sa k Gdansku ale je to podlozene niecim.
+Zelena: Par hodin 
+https://ntl-forwarding.com/en/blog/eu-customs-clearance-time-germany-poland
+Zlta: Do dna
+https://celna24.pl/en/customs-offices/PL322080
+Cervena: zlta + 1/2 dni
+https://celna24.pl/en/customs-offices/PL322080
+
+Dobu lezania som nasiel ako trojmesacny priemer z tohoto datasheetu ci co to je za sracku. Nema to uvedeny rok.
+Dobe lezania = 5.71 dna
+https://baltichub.com/storage/uploads/28a110bc52376a87315903050b0a5371/week08-1.pdf
+Dalej som vsak nasiel toto:
+Svetová banka, LPI 2023, Poľsko import: doba ležania v prístave má priemer 10,3 dňa a medián 6,4 dňa. Platí za celé Poľsko, nie za Gdańsk.
+https://lpi.worldbank.org/import-delays
+Nakoniec sme pouzili 5.71 dna podla tohoto zdroja:
+https://baltichub.com/storage/uploads/28a110bc52376a87315903050b0a5371/week08-1.pdf
+
+Co sa spomalenia kvoli reshufellingu tyka, tak nasiel som len tuto diplomovku z TU Delft, ktora uvadza spomalenie jednotlivych typov zeriavov pri roznych zaplneneiach odkladacej plochy ako znizenia poctu poybov/hodina.
+https://repository.tudelft.nl/file/File_1a60914d-c008-4893-ad06-4ffdba3d58ef?preview=1
+Mozno z toho vieme nieco matematicky odvodit, nemyslim si, ze uvedenych 25% je close engouh guess.
+Nakoniec sme zjednodusili tak, ze pouzivame dwell time aj napriek tomu, ze zahrna dobu vykladky a clenia.
+Dobu reshuffelingu sme odvodili ako hypotzu - 25% dwell time - Exp(34.26).
+
+Odvoz kontajnerov je podla tejto stranky z roku 2025 v pomere 35:65
+https://baltichub.com/storage/uploads/fb3ed336b3b27217fef7fb7921ba4f9a/BH-2022-EN-final.pdf
+
+Rovnako by sme vedeli nejako zdovodnit hypotezu, kolko TEU odnesie kamion/vlak podla tycht odkazov.
+Nikde to nie je uvedene presne a chat to z toho vie cca matematicky odvodit. Tie dokumenty su moc dlhe, takze
+sa mu to nechce citat a mne tiez nie :P
+https://transport.ec.europa.eu/system/files/2016-09/2015-01-freight-logistics-lot2-combined-transport.pdf
+https://www.globalpsa.com/wp-content/uploads/2026/04/BALTIC-HUB.pdf
+Nakoniec sme pre kamion pouzili 1 TEU  pre vlak 75 TEU podla:
+https://transport.ec.europa.eu/system/files/2016-09/2015-01-freight-logistics-lot2-combined-transport.pdf

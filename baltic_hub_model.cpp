@@ -2,6 +2,8 @@
 #include <cstdio>
 #include <vector>
 
+using namespace std;
+
 /**
  * @brief Rozhodnutia a predpoklady
  * - 1TEU = 1kontajner = 1pohyb pri vykladke
@@ -18,17 +20,23 @@
 // PRISTAV
 constexpr unsigned long KAPACITA_KOTVISTE = 6;
 constexpr unsigned long KAPACITA_JERABU = 21;
-constexpr unsigned long KAPACITA_PLOCHY_TEU = 50000; // cela plocha = import, export a prazdne kontajnery
+constexpr unsigned long KAPACITA_PLOCHY_TEU = 48800; // cela plocha = import, export a prazdne kontajnery
 
 constexpr double INTERVAL_OCEAN_H = 33.06;
 constexpr double INTERVAL_FEEDER_H = 17.59;
-constexpr unsigned long TEU_OCEAN = 4000;
-constexpr unsigned long TEU_FEEDER = 650;
+constexpr unsigned long TEU_OCEAN = 4256; // 8232
+constexpr unsigned long TEU_FEEDER = 350; // 311
 
-constexpr double VYKLADKA_OCEAN_MIN = 30.0;
-constexpr double VYKLADKA_OCEAN_MAX = 42.0;
-constexpr double VYKLADKA_FEEDER_MIN = 7.2;
-constexpr double VYKLADKA_FEEDER_MAX = 11.0;
+constexpr double VYKLADKA_OCEAN_MIN = 34.3;
+constexpr double VYKLADKA_OCEAN_MAX = 39.3;
+constexpr double VYKLADKA_FEEDER_MIN = 5.6;
+constexpr double VYKLADKA_FEEDER_MAX = 6.5;
+
+// constexpr double VYKLADKA_OCEAN_MIN = 66.4;
+// constexpr double VYKLADKA_OCEAN_MAX = 75.9;
+// constexpr double VYKLADKA_FEEDER_MIN = 8.9;
+// constexpr double VYKLADKA_FEEDER_MAX = 10.1;
+
 
 constexpr unsigned long JERABU_OCEAN = 4;
 constexpr unsigned long JERABU_FEEDER = 2;
@@ -50,15 +58,15 @@ constexpr double P_VLAK = 0.35;
 constexpr unsigned long VLAK_KAPACITA = 75;
 constexpr unsigned long KAMION_KAPACITA = 1;
 
-constexpr double CAKANIE_ZAKAZNIK_H = 119.0;
+constexpr double CAKANIE_ZAKAZNIK_H = 92.00;
 constexpr double KOEF_RESHUFFLING = 1.25;   // spomalenie odvozu v kritickom stave (+25 %), zdroj zatial nemame
 
 // SIMULACIE
 constexpr double ZAHRIVACI_DOBA_H = 720.0;  // 30 dni
-constexpr double MERENA_DOBA_H = 8760.0;    // 1 rok
-constexpr int POCET_REPLIKACI = 25;         // Spriemeruje rozne hodnoty seedu
+constexpr double MERENA_DOBA_H = 8760.0;    // 1 rok 
+constexpr int POCET_REPLIKACI = 5;         // Spriemeruje rozne hodnoty seedu
 
-// ************************************* Fronty, zdroje a  ************************************* //
+// ************************************* Fronty, zdroje a statistiky ************************************* //
 
 // FRONTY A LINKY
 Queue FrontaKotviste("Fronta lodi na rejde");
@@ -89,7 +97,7 @@ bool statistiky_aktivni = false;
 
 // ************************************* Pomocne funkce  ************************************* //
 
-// Zobudi blokovane lode, ak plocha klesla pod 80%, Vola ju kontajner po uvolneni plochy
+// Zobudi blokovane lode, ak plocha klesla pod 80 %. Vola ju kontajner po uvolneni plochy.
 inline void ZkontrolujOdblokovaniLodi() {
     while (Plocha.Used() < KRITICKY_PRAH_PLOCHY && !FrontaBlokovanaPlocha.Empty()) {
         Process* lod = static_cast<Process*>(FrontaBlokovanaPlocha.GetFirst()); // vyberie prvu z fronty
@@ -99,7 +107,8 @@ inline void ZkontrolujOdblokovaniLodi() {
     }
 }
 
-// Zapise aktualny stav do TStat - treba volat po KAZDEJ zmene stavu]
+// Zapise aktualny stav do TStat. Treba volat po KAZDEJ zmene stavu (po Enter/Leave),
+// inak TStat nevie, ako dlho hodnota platila.
 inline void AktualizujStatistikyZdroju() {
     if (!statistiky_aktivni) return;
     StatObsazenostPlochy(Plocha.Used());
@@ -111,7 +120,7 @@ inline void AktualizujStatistikyZdroju() {
 // Udalost v case ZAHRIVACI_DOBA_H: vynuluje statistiky a zapne zber (koniec zahrievania)
 class ResetPoZahrati : public Event {
     void Behavior() override {
-        // StatN sa nuluje s aktualnou dlzkou fronty
+        // StatN sa nuluje s aktualnou dlzkou fronty (inak by sa predpokladalo, ze je prazdna)
         FrontaKotviste.StatN.Clear(FrontaKotviste.Length());
         FrontaKotviste.StatDT.Clear();
         FrontaVlak.StatN.Clear(FrontaVlak.Length());
@@ -135,7 +144,7 @@ class ResetPoZahrati : public Event {
     }
 };
 
-// Denny zaznam stavu plochy do CSV
+// Denny zaznam stavu plochy do CSV (len pre vybrane scenare, 1. replikacia)
 FILE* f_ts = nullptr;
 const char* aktualni_scenar_ts = "";
 
@@ -144,7 +153,7 @@ class SledovacCasoveRady : public Event {
         if (f_ts != nullptr && Time >= ZAHRIVACI_DOBA_H) {
             double zaplneni_pct = 100.0 * Plocha.Used() / KAPACITA_PLOCHY_TEU;
             int nad_80 = (Plocha.Used() >= KRITICKY_PRAH_PLOCHY) ? 1 : 0;
-            std::fprintf(f_ts, "%s;%.1f;%.2f;%lu;%d;%lu\n",
+            fprintf(f_ts, "%s;%.1f;%.2f;%lu;%d;%lu\n",
                          aktualni_scenar_ts,
                          Time - ZAHRIVACI_DOBA_H,
                          zaplneni_pct,
@@ -304,7 +313,7 @@ struct ScenarCla {
 int main() {
     SetCalendar("cq"); // kalendar vhodny pre velky pocet udalosti
 
-    std::vector<ScenarCla> scenare = {
+    vector<ScenarCla> scenare = {
         {"01_Zakladni_EU_prumer", 0.095, 0.045, 1.0, true},
         {"02_Mirne_zprisneni",    0.150, 0.070, 1.3, false},
         {"03_Zvysene_kontroly",   0.220, 0.100, 1.6, false},
@@ -313,13 +322,13 @@ int main() {
         {"06_Kriticke_restrikce", 0.500, 0.250, 2.8, true}
     };
 
-    FILE* f_csv = std::fopen("experimenty_clo.csv", "w");
-    f_ts = std::fopen("casova_rada_plocha.csv", "w");
+    FILE* f_csv = fopen("experimenty_clo.csv", "w");
+    f_ts = fopen("casova_rada_plocha.csv", "w");
     if (f_csv == nullptr || f_ts == nullptr) {
         Print("Chyba: nepodarilo sa otvorit vystupne subory.\n");
         return 1;
     }
-    std::fprintf(f_csv,
+    fprintf(f_csv,
         "scenar;p_zelena_pct;p_zluta_pct;p_cervena_pct;koef_celni_doby;"
         "prum_celni_cas_h;prum_dwell_time_h;"
         "prum_plocha_teu;prum_plocha_pct;max_plocha_pct;"
@@ -327,7 +336,7 @@ int main() {
         "prum_obrat_feeder_h;prum_obrat_ocean_h;prum_blokovani_plochou_h;"
         "prum_cekani_rejda_h;max_fronta_rejda;"
         "prum_vyuziti_kotviste_pct;prum_vyuziti_jerabu_pct;max_fronta_vlak\n");
-    std::fprintf(f_ts, "scenar;cas_h;zaplneni_pct;obsazeno_teu;nad_80_flag;fronta_lodi_celkem\n");
+    fprintf(f_ts, "scenar;cas_h;zaplneni_pct;obsazeno_teu;nad_80_flag;fronta_lodi_celkem\n");
 
     Print("Spustam experimenty vplyvu colnych restrikcii...\n");
 
@@ -403,7 +412,7 @@ int main() {
         double kotviste_pct    = 100.0 * (sum_kotviste / n) / KAPACITA_KOTVISTE;
         double jeraby_pct      = 100.0 * (sum_jeraby / n) / KAPACITA_JERABU;
 
-        std::fprintf(f_csv,
+        fprintf(f_csv,
             "%s;%.1f;%.1f;%.1f;%.2f;%.2f;%.2f;%.1f;%.2f;%.2f;%.2f;%.1f;%.2f;%.2f;%.2f;%.2f;%.1f;%.2f;%.2f;%.1f\n",
             sc.nazev,
             p_zelena * 100.0,
@@ -430,8 +439,8 @@ int main() {
               sc.nazev, prum_plocha_pct, cas_nad_80_pct, hodin_nad_80, sum_obrat_feeder / n, sum_obrat_ocean / n);
     }
 
-    std::fclose(f_csv);
-    std::fclose(f_ts);
+    fclose(f_csv);
+    fclose(f_ts);
     Print("Hotovo! Vysledky su v experimenty_clo.csv a casova_rada_plocha.csv\n");
     return 0;
 }
