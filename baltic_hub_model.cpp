@@ -4,46 +4,33 @@
 
 using namespace std;
 
-/**
- * @brief Rozhodnutia a predpoklady
- * - 1TEU = 1kontajner = 1pohyb pri vykladke
- * - vsetky casy su v hodinach [t]
- * - pocet zeriavov potrebny pre vykladku je nase zjednodusenie
- * - v nasom modely sa nespracuva kazdy kontajner pri vykladke samostatne
- *   ale lod naraz donesie XYZ kontajnerov, ktore su nasledne spracovavane hromadne
- * - handling kritickeho stavu je taktiez nase zjednodusenie, nemame overene
- *   realne spravanie pri jednotlivych percentach zaplnenia odkladovej plochy
- */
+// Baltic Hub: vliv celnich kontrol na provoz terminalu
+// casy v hodinach, 1 TEU = 1 kontejner
+// vykladka a stav nad 80 % plochy jsou zjednodusene
 
-// ************************************* Konstanty ************************************* //
+// Konstanty
 
-// PRISTAV
+// Pristav
 constexpr unsigned long KAPACITA_KOTVISTE = 6;
 constexpr unsigned long KAPACITA_JERABU = 21;
-constexpr unsigned long KAPACITA_PLOCHY_TEU = 48800; // cela plocha = import, export a prazdne kontajnery
+constexpr unsigned long KAPACITA_PLOCHY_TEU = 48800;
 
 constexpr double INTERVAL_OCEAN_H = 33.06;
 constexpr double INTERVAL_FEEDER_H = 17.59;
-constexpr unsigned long TEU_OCEAN = 4256; // 8232
-constexpr unsigned long TEU_FEEDER = 350; // 311
+constexpr unsigned long TEU_OCEAN = 4256;
+constexpr unsigned long TEU_FEEDER = 350;
 
 constexpr double VYKLADKA_OCEAN_MIN = 34.3;
 constexpr double VYKLADKA_OCEAN_MAX = 39.3;
 constexpr double VYKLADKA_FEEDER_MIN = 5.6;
 constexpr double VYKLADKA_FEEDER_MAX = 6.5;
 
-// constexpr double VYKLADKA_OCEAN_MIN = 66.4;
-// constexpr double VYKLADKA_OCEAN_MAX = 75.9;
-// constexpr double VYKLADKA_FEEDER_MIN = 8.9;
-// constexpr double VYKLADKA_FEEDER_MAX = 10.1;
-
-
 constexpr unsigned long JERABU_OCEAN = 4;
 constexpr unsigned long JERABU_FEEDER = 2;
 
 constexpr double KRITICKY_PRAH_PLOCHY = 0.80 * KAPACITA_PLOCHY_TEU;
 
-// CLO
+// Clo
 double P_ZLUTA = 0.095;
 double P_CERVENA = 0.045;
 
@@ -52,23 +39,22 @@ constexpr double P_FYZ_KONTROLA = 0.30;
 
 double KOEF_CELNI_DOBY = 1.0;
 
-// ODVOZ
+// Odvoz
 constexpr double P_VLAK = 0.35;
 
 constexpr unsigned long VLAK_KAPACITA = 75;
 constexpr unsigned long KAMION_KAPACITA = 1;
 
-constexpr double CAKANIE_ZAKAZNIK_H = 92.00;
-constexpr double KOEF_RESHUFFLING = 1.25;   // spomalenie odvozu v kritickom stave (+25 %), zdroj zatial nemame
+constexpr double CAKANIE_ZAKAZNIK_H = 98.00;
+constexpr double KOEF_RESHUFFLING = 1.25; // v kritickom stave pomalejsi odvoz
 
-// SIMULACIE
-constexpr double ZAHRIVACI_DOBA_H = 720.0;  // 30 dni
-constexpr double MERENA_DOBA_H = 8760.0;    // 1 rok 
-constexpr int POCET_REPLIKACI = 5;         // Spriemeruje rozne hodnoty seedu
+// Simulace
+constexpr double ZAHRIVACI_DOBA_H = 720.0; // 30 dni
+constexpr double MERENA_DOBA_H = 8760.0;  // 1 rok
+constexpr int POCET_REPLIKACI = 25;
 
-// ************************************* Fronty, zdroje a statistiky ************************************* //
+// Zdroje a statistiky
 
-// FRONTY A LINKY
 Queue FrontaKotviste("Fronta lodi na rejde");
 Queue FrontaVlak("Kontajnery cakaju na vlak");
 Queue FrontaBlokovanaPlocha("Lode cekajici na uvolneni plochy pod 80 %");
@@ -77,38 +63,31 @@ Store Kotviste("Kotviste", KAPACITA_KOTVISTE, &FrontaKotviste);
 Store Jerab("Jerab", KAPACITA_JERABU);
 Store Plocha("Plocha", KAPACITA_PLOCHY_TEU);
 
-// STATISTIKA
 Histogram DobaLezania("Doba lezania [h]", 0, 24, 30);
 Stat DobaObratuFeeder("Doba obratu lodi [h]");
 Stat DobaObratuOcean("Doba obratu oceanske lodi [h]");
 Stat DobaCelniKontroly("Doba celni kontroly [h]");
-// Ako dlho v priemere bola blokovana vykladka 1 lode kvoli kritickemu stavu
 Stat DobaBlokovaniPlochou("Doba blokovani lodi plochou [h]");
 
-// Kedze tieto zdroje pozierame hromadne, tak TStat je vhodnejsi nez Stat
+// prubezna obsazenost -> TStat
 TStat StatObsazenostPlochy("Obsazenost plochy [TEU]");
 TStat StatObsazenostKotviste("Obsazenost kotviste");
 TStat StatObsazenostJerabu("Obsazenost jerabu");
-// Ako sa system nachadzal v kritickom stave
 TStat StavNad80Pct("Podil casu zaplneni >= 80 %");
 
-// Flag ci chceme statistiky alebo nie
 bool statistiky_aktivni = false;
 
-// ************************************* Pomocne funkce  ************************************* //
+// Pomocne funkce
 
-// Zobudi blokovane lode, ak plocha klesla pod 80 %. Vola ju kontajner po uvolneni plochy.
 inline void ZkontrolujOdblokovaniLodi() {
     while (Plocha.Used() < KRITICKY_PRAH_PLOCHY && !FrontaBlokovanaPlocha.Empty()) {
-        Process* lod = static_cast<Process*>(FrontaBlokovanaPlocha.GetFirst()); // vyberie prvu z fronty
+        Process* lod = static_cast<Process*>(FrontaBlokovanaPlocha.GetFirst());
         if (lod != nullptr) {
-            lod->Activate(); // naplanuje ju na aktualny cas (Lod sa este raz sama skontroluje)
+            lod->Activate();
         }
     }
 }
 
-// Zapise aktualny stav do TStat. Treba volat po KAZDEJ zmene stavu (po Enter/Leave),
-// inak TStat nevie, ako dlho hodnota platila.
 inline void AktualizujStatistikyZdroju() {
     if (!statistiky_aktivni) return;
     StatObsazenostPlochy(Plocha.Used());
@@ -117,10 +96,9 @@ inline void AktualizujStatistikyZdroju() {
     StavNad80Pct(Plocha.Used() >= KRITICKY_PRAH_PLOCHY ? 1.0 : 0.0);
 }
 
-// Udalost v case ZAHRIVACI_DOBA_H: vynuluje statistiky a zapne zber (koniec zahrievania)
+
 class ResetPoZahrati : public Event {
     void Behavior() override {
-        // StatN sa nuluje s aktualnou dlzkou fronty (inak by sa predpokladalo, ze je prazdna)
         FrontaKotviste.StatN.Clear(FrontaKotviste.Length());
         FrontaKotviste.StatDT.Clear();
         FrontaVlak.StatN.Clear(FrontaVlak.Length());
@@ -140,11 +118,10 @@ class ResetPoZahrati : public Event {
         StavNad80Pct.Clear();
 
         statistiky_aktivni = true;
-        AktualizujStatistikyZdroju(); // zapise vychodiskovy stav po zahrievani
+        AktualizujStatistikyZdroju();
     }
 };
 
-// Denny zaznam stavu plochy do CSV (len pre vybrane scenare, 1. replikacia)
 FILE* f_ts = nullptr;
 const char* aktualni_scenar_ts = "";
 
@@ -161,28 +138,26 @@ class SledovacCasoveRady : public Event {
                          nad_80,
                          static_cast<unsigned long>(FrontaKotviste.Length() + FrontaBlokovanaPlocha.Length()));
         }
-        Activate(Time + 24.0); // dalsi zaznam o den
+        Activate(Time + 24.0);
     }
 };
 
-// ************************************* Procesy  ************************************* //
+// Procesy
 
-// Jeden kontajner (1 TEU): clo -> cakanie na zakaznika -> odvoz -> uvolnenie plochy
 class Kontejner : public Process {
     void Behavior() override {
         double zaciatok = Time;
-        double linka = Random(); // 0..1 urcuje farbu pruhu
+        double linka = Random();
 
-        // Colna kontrola (Wait = zjednodusenie, kapacita skenerov/timov sa nemodeluje)
-        if (linka < P_CERVENA) {                        // cerveny pruh
+        if (linka < P_CERVENA) {
             if (Random() < P_SKEN) {
-                Wait(Uniform(8.0, 36.0) * KOEF_CELNI_DOBY);   // sken
+                Wait(Uniform(8.0, 36.0) * KOEF_CELNI_DOBY);
             } else {
-                Wait(Uniform(24.0, 72.0) * KOEF_CELNI_DOBY);  // fyzicka kontrola
+                Wait(Uniform(24.0, 72.0) * KOEF_CELNI_DOBY);
             }
-        } else if (linka < P_CERVENA + P_ZLUTA) {       // zlty pruh
+        } else if (linka < P_CERVENA + P_ZLUTA) {
             Wait(Uniform(2.0, 24.0) * KOEF_CELNI_DOBY);
-        } else {                                        // zeleny pruh
+        } else {
             Wait(Uniform(1.0, 3.0));
         }
 
@@ -190,17 +165,16 @@ class Kontejner : public Process {
             DobaCelniKontroly(Time - zaciatok);
         }
 
-        // Cakanie na zakaznika; v kritickom stave (plocha >= 80 %) spomalene o reshuffling
+        // cekani na zakaznika - nad 80 % pomalejsi
         double koef_reshuffling = (Plocha.Used() >= KRITICKY_PRAH_PLOCHY) ? KOEF_RESHUFFLING : 1.0;
         Wait(Exponential(CAKANIE_ZAKAZNIK_H) * koef_reshuffling);
 
-        // Odvoz: vlak (35 %) alebo kamion (65 %)
         if (Random() < P_VLAK) {
             if (FrontaVlak.Length() + 1 < VLAK_KAPACITA) {
-                FrontaVlak.Insert(this); // vlak este nie je plny -> cakam
+                FrontaVlak.Insert(this);
                 Passivate();
             } else {
-                // som posledny, vlak je plny: zobudim ostatnych (VLAK_KAPACITA - 1) a uvolnim miesto za vsetkych
+                // vlak plny: uvolni vlak za vsechny z fronty
                 for (unsigned long i = 0; i < VLAK_KAPACITA - 1; i++) {
                     Process* p = static_cast<Process*>(FrontaVlak.GetFirst());
                     if (p != nullptr) {
@@ -218,12 +192,11 @@ class Kontejner : public Process {
         }
 
         if (statistiky_aktivni) {
-            DobaLezania(Time - zaciatok); // dwell time: vylozenie -> odvoz (clo + cakanie + zber na vlak)
+            DobaLezania(Time - zaciatok);
         }
     }
 };
 
-// Jedna lod: kotvisko -> (blokovanie pri 80 %) -> plocha -> zeriavy -> vykladka -> vznik kontajnerov
 class Lod : public Process {
     unsigned long pocet_jerabu;
     unsigned long pocet_teu;
@@ -237,26 +210,26 @@ public:
     void Behavior() override {
         double prichod_lodi = Time;
 
-        Enter(Kotviste, 1); // caka vo fronte, kym je volne kotvisko
+        Enter(Kotviste, 1);
         AktualizujStatistikyZdroju();
 
-        // Blokovanie: ak je plocha >= 80 %, lod stoji na kotvisku a caka, kym plocha klesne pod 80 %
+        // pri plne plose stoji na kotvisti
         double zacatek_blokovani = Time;
         while (Plocha.Used() >= KRITICKY_PRAH_PLOCHY) {
             FrontaBlokovanaPlocha.Insert(this);
-            Passivate(); // zobudi ju ZkontrolujOdblokovaniLodi(); potom sa while overi znova
+            Passivate();
         }
         if (statistiky_aktivni) {
             DobaBlokovaniPlochou(Time - zacatek_blokovani);
         }
 
-        Enter(Plocha, pocet_teu); // rezervacia miesta pre vsetky TEU z lode
+        Enter(Plocha, pocet_teu);
         AktualizujStatistikyZdroju();
 
         Enter(Jerab, pocet_jerabu);
         AktualizujStatistikyZdroju();
 
-        Wait(Uniform(vykladka_min, vykladka_max)); // vykladka
+        Wait(Uniform(vykladka_min, vykladka_max));
 
         Leave(Jerab, pocet_jerabu);
         Leave(Kotviste, 1);
@@ -271,14 +244,12 @@ public:
             }
         }
 
-        // Po vylozeni vznikne pre kazdy TEU jeden proces Kontejner
         for (unsigned long i = 0; i < pocet_teu; ++i) {
             (new Kontejner)->Activate();
         }
     }
 };
 
-// Generator lodi: v exponencialnych intervaloch vytvara nove lode
 class GeneratorLodi : public Event {
     double stredni_interval_h;
     unsigned long pocet_jerabu;
@@ -296,11 +267,11 @@ public:
 
     void Behavior() override {
         (new Lod(pocet_jerabu, pocet_teu, vykladka_min, vykladka_max))->Activate();
-        Activate(Time + Exponential(stredni_interval_h)); // naplanuje dalsi prichod
+        Activate(Time + Exponential(stredni_interval_h));
     }
 };
 
-// ************************************* Experimenty  ************************************* //
+// Experimenty
 
 struct ScenarCla {
     const char* nazev;
@@ -311,7 +282,7 @@ struct ScenarCla {
 };
 
 int main() {
-    SetCalendar("cq"); // kalendar vhodny pre velky pocet udalosti
+    SetCalendar("cq");
 
     vector<ScenarCla> scenare = {
         {"01_Zakladni_EU_prumer", 0.095, 0.045, 1.0, true},
@@ -325,7 +296,7 @@ int main() {
     FILE* f_csv = fopen("experimenty_clo.csv", "w");
     f_ts = fopen("casova_rada_plocha.csv", "w");
     if (f_csv == nullptr || f_ts == nullptr) {
-        Print("Chyba: nepodarilo sa otvorit vystupne subory.\n");
+        Print("Chyba: nejdou otevrit vystupni soubory.\n");
         return 1;
     }
     fprintf(f_csv,
@@ -338,7 +309,7 @@ int main() {
         "prum_vyuziti_kotviste_pct;prum_vyuziti_jerabu_pct;max_fronta_vlak\n");
     fprintf(f_ts, "scenar;cas_h;zaplneni_pct;obsazeno_teu;nad_80_flag;fronta_lodi_celkem\n");
 
-    Print("Spustam experimenty vplyvu colnych restrikcii...\n");
+    Print("Beh experimentu...\n");
 
     for (const auto& sc : scenare) {
         P_ZLUTA         = sc.p_zluta;
@@ -346,7 +317,6 @@ int main() {
         KOEF_CELNI_DOBY = sc.koef_celni_doby;
         double p_zelena = 1.0 - P_ZLUTA - P_CERVENA;
 
-        // Sumy cez replikacie (na konci sa delia poctom replikacii)
         double sum_celni_h = 0.0, sum_dwell_h = 0.0;
         double sum_plocha_teu = 0.0, sum_max_plocha_teu = 0.0;
         double sum_podil_nad_80 = 0.0;
@@ -355,12 +325,11 @@ int main() {
         double sum_kotviste = 0.0, sum_jeraby = 0.0, sum_max_vlak = 0.0;
 
         for (int rep = 0; rep < POCET_REPLIKACI; ++rep) {
-            RandomSeed(1000 + rep * 10); // rovnake seedy pre vsetky scenare -> opakovatelnost
+            RandomSeed(1000 + rep * 10); // stejny seed pro vsechny scenare
             statistiky_aktivni = false;
 
             Init(0, ZAHRIVACI_DOBA_H + MERENA_DOBA_H);
 
-            // Vycistenie zdrojov a frontov z predchadzajucej replikacie
             Kotviste.Clear();
             Jerab.Clear();
             Plocha.Clear();
@@ -368,7 +337,6 @@ int main() {
             FrontaVlak.Clear();
             FrontaBlokovanaPlocha.Clear();
 
-            // Dva generatory lodi (oceanske a feeder)
             (new GeneratorLodi(INTERVAL_OCEAN_H, JERABU_OCEAN, TEU_OCEAN, VYKLADKA_OCEAN_MIN, VYKLADKA_OCEAN_MAX))
                 ->Activate(Time + Exponential(INTERVAL_OCEAN_H));
             (new GeneratorLodi(INTERVAL_FEEDER_H, JERABU_FEEDER, TEU_FEEDER, VYKLADKA_FEEDER_MIN, VYKLADKA_FEEDER_MAX))
@@ -376,7 +344,6 @@ int main() {
 
             (new ResetPoZahrati)->Activate(ZAHRIVACI_DOBA_H);
 
-            // Casova rada len z 1. replikacie vybranych scenarov
             if (rep == 0 && sc.ulozit_casovou_radu) {
                 aktualni_scenar_ts = sc.nazev;
                 (new SledovacCasoveRady)->Activate(ZAHRIVACI_DOBA_H);
@@ -386,7 +353,7 @@ int main() {
 
             Run();
 
-            AktualizujStatistikyZdroju(); // uzavrie posledny casovy usek v TStat
+            AktualizujStatistikyZdroju();
 
             sum_celni_h           += (DobaCelniKontroly.Number() > 0) ? DobaCelniKontroly.MeanValue() : 0.0;
             sum_dwell_h           += (DobaLezania.stat.Number() > 0) ? DobaLezania.stat.MeanValue() : 0.0;
@@ -403,7 +370,6 @@ int main() {
             sum_max_vlak          += FrontaVlak.StatN.Max();
         }
 
-        // Priemery cez replikacie a prepocet na %
         double n = static_cast<double>(POCET_REPLIKACI);
         double prum_plocha_pct = 100.0 * (sum_plocha_teu / n) / KAPACITA_PLOCHY_TEU;
         double max_plocha_pct  = 100.0 * (sum_max_plocha_teu / n) / KAPACITA_PLOCHY_TEU;
@@ -441,6 +407,6 @@ int main() {
 
     fclose(f_csv);
     fclose(f_ts);
-    Print("Hotovo! Vysledky su v experimenty_clo.csv a casova_rada_plocha.csv\n");
+    Print("Hotovo.\n");
     return 0;
 }
