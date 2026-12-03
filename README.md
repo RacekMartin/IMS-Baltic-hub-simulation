@@ -1,268 +1,272 @@
-# Přístavní terminál a návaznost na vnitrozemí – simulační studie (T6)
+# Prístavný terminál a nadväznosť na vnútrozemie (T6)
 
-> Poznámky pro psaní (před odevzdáním smazat):
-> - Rozsah se nehodnotí. Piš stručně a tak, aby šlo vše ověřit. Odevzdává se pouze PDF.
-> - U každého čísla je zdroj. Fakta (kap. 2) a hypotézy (kap. 3) jsou oddělené.
-> - Závěr neobsahuje osobní poznámky ani sebehodnocení.
-> - Používej jeden referenční rok (2025) a ověř, že všechna čísla patří do něj.
+**Simulačná štúdia: pripravenosť európskeho terminálu na sprísnenie colných podmienok (Baltic Hub, Gdansk)**
 
----
+Autori: Aleš Recman (xracmaa00), Martin Raček (xracekm00)
+
+Dátum: 2. 12. 2026
 
 ## 1 Úvod
 
-Co sem patří: motivace, cíl, otázky studie a stručný náhled výsledku. Žádné detailní parametry.
+Kontajnerový terminál mení dávkový príchod tisícov kontajnerov z jednej lode na plynulý odvoz po jednotlivých kusoch. Medzičlánkom je skladová plocha a rozhodujúcou veličinou je doba, počas ktorej kontajner na ploche leží (angl. dwell time). Ak sa táto doba predĺži, plocha sa zapĺňa a terminál sa môže dostať do stavu, keď musí obmedziť vykládku lodí.
 
-### 1.1 Zdroje faktů
-Autoři studie, hlavní zdroje (týdenní reporty Baltic Hub, Terminal Specifications, roční statistiky,
-články o celním řízení v EU/PL) a případný konzultant. Tady jen přehled zdrojů, odkazy jsou v seznamu literatury.
+Jedným z dôvodov predĺženia doby ležania je colné konanie. Základnou otázkou štúdie je pripravenosť európskeho terminálu na sprísnenie colných podmienok. Skúmame ju na importnej časti terminálu Baltic Hub v Gdansku. Ide o veľký terminál na vonkajšej hranici EÚ, cez ktorý vstupuje do Únie import zo zámoria, a jeho prevádzkové údaje sú verejne dostupné. Sledujeme, ako terminál zvládne vyšší podiel kontrolovaných kontajnerov a dlhšie kontroly. Odpoveď hľadáme v týchto čiastkových otázkach:
 
-### 1.2 Cíl studie a výzkumné otázky
-- Jak zpřísnění celních kontrol (podíl žlutého a červeného pruhu, kapacita inspekce) ovlivní dobu ležení
-  kontejnerů, zaplnění plochy a blokování vykládky lodí?
-- Do čeho má terminál investovat jako první?
-- Studie se zaměřuje na import. Export a prázdné kontejnery jsou jen konstantní zátěž plochy.
+1. Ako sa so sprísnením kontrol predĺži priemerná doba ležania importného kontajnera a ako vzrastie priemerná obsadenosť plochy?
+2. Akú časť roka strávi terminál v kritickom stave, teda pri obsadenosti plochy aspoň 80 %?
+3. Ako dlho musia lode kvôli plnej ploche čakať na vykládku?
 
-### 1.3 Proč je potřeba model
-Vysvětli, proč odpověď není triviální ("metoda pivního tácku"): vliv kontroly na plochu a frontu lodí
-vzniká propojením zdrojů (kotviště, jeřáby, plocha, odvoz) a nedá se odhadnout z hlavy ani lineárně.
-Zmiň, proč nestačí experiment na reálném terminálu (nelze měnit celní režim).
+Z výsledkov ďalej určujeme, do akej úrovne sprísnenia terminál pracuje bez výrazného obmedzenia. Modelujeme iba import, export a prázdne kontajnery uvažujeme ako konštantnú záťaž plochy (kapitola 3.1).
 
-### 1.4 K čemu jsme dospěli a jak jsme ověřovali
-Jeden až dva odstavce: hlavní zjištění (doplnit po experimentech) a způsob ověření modelu
-(kalibrace na dobu ležení a zaplnění plochy, Littleův zákon).
+Výsledky ukazujú, že terminál zvládne sprísnenie do úrovne stredných reštrikcií bez výrazného obmedzenia vykládky lodí. Čas v kritickom stave a zdržanie lodí rastú nelineárne a pri najprísnejších scenároch prudko.
 
----
+### 1.1 Zdroje faktov
 
-## 2 Fakta
+Údaje pochádzajú z týchto skupín zdrojov:
 
-Co sem patří: pouze ověřitelná data s odkazy. Žádné odhady, žádné vlastní podíly a časy.
-Rok všude 2025, případně uveď rok, pokud jde o starší zdroj.
+- **Prevádzkovateľ a vlastník terminálu:** oficiálne stránky Baltic Hub (špecifikácia terminálu, týždenný prehľad doby ležania, správa o udržateľnosti za rok 2022, správy o nových linkách) a profil terminálu od vlastníka PSA International [2] až [7]
+- **Odborný portál o prístave:** štatistiky prekládky terminálu za rok 2025 [1]
+- **Odborné práce:** simulačná štúdia skladovej plochy kontajnerového terminálu [8], diplomová práca z TU Delft o výkone terminálu pri vysokom zaplnení plochy (2023) [9] a článok o colných kontrolách v EÚ (2025) [10]
+- **Medzinárodné inštitúcie:** Svetová banka, Logistics Performance Index 2023 [11], a štúdia Európskej komisie o kombinovanej doprave [12]
+- **Colné konanie v Gdansku:** údaje o colnom úrade na termináli [13], prehľad colných pruhov od špeditéra [14] a rozhovor s colníkom v Rádiu Gdańsk z roku 2018 [15]
+
+Postupy sa v jednotlivých prístavoch líšia, preto sme projekt konzultovali s Richardom Ballabášom, konateľom firmy TITRANS Tibor Ballabáš, s.r.o. Jeho skúsenosti z dopravy nám pomohli pochopiť fungovanie terminálu ako celku a navrhnúť Petriho sieť.
+
+## 2 Fakty
 
 ### 2.1 Terminál Baltic Hub
-Poloha, rok 2025, přidání terminálu T3, roční přeložení (2 767 287 TEU), podíl na obratu přístavu.
 
-### 2.2 Lodě a nábřeží
-Počet zastavení (763, z toho 265 hlubokomořských), počet kotvišť (6), počet jeřábů STS (21),
-rozsah rychlosti jeřábů (25 až 38 pohybů/h), jeřáby na jednu loď (horní hranice z literatury).
+- Baltic Hub je kontajnerový terminál v prístave Gdansk v Poľsku. V roku 2025 preložil 2 767 287 TEU, čo je o 23,4 % viac ako v roku 2024 [1].
+- Tretie hlbokomorské nábrežie T3 bolo otvorené v júni 2025 a zvýšilo ročnú kapacitu terminálu o 1,5 mil. TEU na 4,5 mil. TEU [1].
+- Číselné údaje sme sa snažili čerpať z obdobia po otvorení T3. Nie vždy sa to podarilo, preto pri údajoch uvádzame rok, ku ktorému sa vzťahujú.
+
+### 2.2 Lode a nábrežie
+
+- V roku 2025 terminál obslúžil 763 zastavení lodí, z toho 265 hlbokomorských [1]. Zvyšných 498 zastavení v modeli označujeme ako lode typu feeder.
+- Terminál má 6 kontajnerových kotvísk, nábrežie dlhé 2 017 m a 21 nábrežných žeriavov [2].
+- Kapacita lodí sa líši. Oceánska loď MSC Maura na linke Albatros má kapacitu 16 464 TEU [4], feeder lode linky ONE majú približne 1 100 TEU [5]. **Kapacita lode však nie je počet TEU vyložených pri jednom zastavení.**
+- Výkon nábrežného žeriavu je 27,1 pohybu za hodinu pred zmenou kotvenia a 31,0 pohybu za hodinu po nej [8].
 
 ### 2.3 Skladová plocha
-Kapacita plochy (64 000 TEU), průměrné zaplnění a doba ležení z týdenních reportů (rozsah 5,1 až 5,7 dne),
-definice doby ležení podle Baltic Hub (pokud nenalezena, napsat to).
-Přesun nábřeží – plocha (vozidla) a ukládání (RMG / aRMG na T3), jen jako popis, bez detailního modelu.
 
-### 2.4 Celní řízení
-Zelený, žlutý a červený pruh, fyzická kontrola a skenování.
-Průměr EU pro import (cca 5 % dokladová, 3,2 % fyzická, vztaženo na deklarace),
-dostupná data o době kontroly (WCO 2016 pro Polsko, Porty 24, ECT PrioScan, HMRC/Ipsos).
-U každého čísla uveď, zda jde o Polsko, EU nebo jinou zemi.
+- Skladovacia kapacita plochy je 97 600 TEU [3]. Zahŕňa aj exportné a prázdne kontajnery.
+- Na ploche pracuje 52 žeriavov RTG a eRTG, na železničnej strane 4 žeriavy RMG a na T3 automatizované žeriavy aRMG, ktorých presný počet sa nám nepodarilo overiť [3].
+- Priemerná doba ležania importného kontajnera je 5,71 dňa (priemer za tri mesiace), exportného 7,48 dňa a prázdneho 10,39 dňa [6]. Dokument neuvádza rok, ide však o údaj priamo od prevádzkovateľa, preto ho považujeme za najdôveryhodnejší.
+- Pre porovnanie: Svetová banka uvádza pre import v poľských prístavoch priemernú dobu ležania 10,3 dňa a medián 6,4 dňa. Údaje pochádzajú z roku 2022 a platia pre celé Poľsko, nie iba pre Gdansk [11].
+- S rastúcim využitím plochy pribúda presunov kontajnerov, ktoré blokujú prístup k hľadanému kontajneru (reshuffling), a klesá výkon terminálu. Pri termináli so žeriavmi RTG nastáva výrazný pokles pri využití plochy okolo 85 %, pri termináli s prenášačmi (straddle carrier) okolo 80 % [9].
 
-### 2.5 Odvoz do vnitrozemí
-Počet vlaků (9 362) a kamionů (732 810) v roce 2025, podíl železnice (35 %, rok 2022).
-Rozdělení odvozu jen z dostupných zdrojů.
+### 2.4 Colné konanie
 
-### 2.6 Co se nepodařilo najít
-Seznam údajů, které nejsou veřejné (rozdělení času vyzvednutí zákazníkem, podíl červené kontroly mezi
-skenem a ruční kontrolou, přechod žlutá → červená, kapacita inspekce). Odkaz na kap. 3, kde jsou nahrazeny hypotézou.
+- Colné kontroly sa delia do troch pruhov: zelený znamená prepustenie bez ďalšej kontroly, žltý dokladovú kontrolu a červený fyzickú kontrolu [14]. **Fyzická kontrola zahŕňa aj röntgenové skenovanie** [13].
+- V EÚ sa pri dovoze v priemere vykonáva dokladová kontrola na 9,5 % a fyzická kontrola na 4,5 % dovážaného tovaru [10]. Ide o priemer členských štátov, nie o údaj pre Gdansk.
+- Podľa údajov colného úradu priamo na termináli (Gdańsk OC Terminal Kontenerowy) trvá dokladové vybavenie typicky niekoľko hodín až jeden pracovný deň a fyzická kontrola vrátane röntgenu môže pridať jeden až dva dni [13].
+- Colník v Gdansku v roku 2018 uviedol, že úplná fyzická kontrola obsahu kontajnera by mohla trvať dva dni [15].
 
----
+### 2.5 Odvoz do vnútrozemia
 
-## 3 Koncepce
+- 35 % kontajnerov odchádza z terminálu po železnici a 65 % kamiónmi. Údaj pochádza zo správy za rok 2022 [7].
+- V kombinovanej doprave pripadá na jednu prepravnú jednotku v priemere 1,5 TEU, pri železnici a ceste 1,4 až 1,55 TEU (referenčný rok 2011) [12].
+- Železničná časť terminálu má 5,25 km koľají a maximálna dĺžka vlaku je 750 m [2].
 
-Co sem patří: model, jeho zjednodušení, hypotézy a ověření. Zde jsou odhady a kalibrace.
+### 2.6 Čo sa nepodarilo nájsť
 
-### 3.1 Rozsah a zjednodušení
-Žeton = 1 TEU. Modelujeme jen import. Zjednodušení se zdůvodněním: vykládka bez přesunu vozidly po ploše,
-export a prázdné kontejnery jako konstantní zátěž plochy, žádné stroje na ploše a žádná brána,
-žádný přechod žlutá → červená (nebo volitelná pravděpodobnost q), doba zákazníka až po propuštění
-(pesimistické zjednodušení: zpoždění cla se plně přičte k době ležení).
+Nasledujúce údaje nie sú verejne dostupné alebo sme ich nenašli. V kapitole 3 ich nahrádzame hypotézami.
 
-### 3.2 Petriho síť
-Tři obrázky (části 1 až 3). K nim popis: lodě a plocha (T1 až T8), celní řízení (T9 až T19),
-odvoz (T20 až T25).
-Popiš tok žetonu a zpětnou vazbu přes místo Volná plocha, která modeluje blokování vykládky.
+- Rozdelenie doby ležania na colné konanie, čakanie na zákazníka a nakládku. Poznáme iba celkovú priemernú dobu ležania bez definície a roka
+- Podiel zeleného, žltého a červeného pruhu v Gdansku. Dostupný je iba priemer EÚ
+- Rozdelenie červeného pruhu na skenovanie a ručnú kontrolu
+- Presné doby kontroly v jednotlivých pruhoch, dostupné sú iba všeobecné odhady
+- Pravdepodobnosť prechodu zo žltého do červeného pruhu a kapacita colnej inšpekcie (skenery, tímy fyzických kontrol)
+- Počet žeriavov nasadených na jednu loď a podiel kapacity lode, ktorý sa pri zastavení vyloží
+- Pravidlá terminálu pri preplnení plochy a presné spomalenie práce pri vyššej obsadenosti
+- Počet TEU na vlak a na kamión. Štúdia Európskej komisie uvádza iba priemer na prepravnú jednotku
 
-### 3.3 Parametry
-Jedna tabulka: prvek, hodnota, odvození, stav (zdroj / výpočet / hypotéza / kalibrace).
-U každé hypotézy napiš, jak jsme na ni přišli.
-- Frekvence lodí z ročních počtů, kotviště, jeřáby.
-- k (jeřáby na loď), N (import na zastavení, kontrola: součet = cca 50 % přeložení).
-- Doby vykládky z N, k a rychlosti jeřábu.
-- Podíly pruhů a doby kontrol (hypotézy vždy označit).
-- Kapacita kontroly (ms, mr) a rozdělení červeného pruhu.
-- Doba vyzvednutí (T20) a odvoz (podíl kamion/vlak, interval vlaku, dávka B).
-- Kapacita plochy pro import K a její odvození.
+## 3 Koncepcia modelu
 
-### 3.4 Kalibrace
-Nastavení K a T20 tak, aby základní běh odpovídal reportům Baltic Hub
-(doba ležení 5,4 dne, zaplnění plochy). Kalibrace není ověření: uveď, na čem se kalibruje a na čem ověřuje.
+Ide o diskrétny model systému hromadnej obsluhy. Obslužnými zdrojmi sú kotviská, nábrežné žeriavy a skladová plocha. Fronty vznikajú na rejde (lode čakajúce na kotvisko), na kotvisku (lode čakajúce na uvoľnenie plochy alebo na žeriavy) a pri vlaku (kontajnery čakajúce na naplnenie súpravy).
 
-### 3.5 Implementace
-Stručně: SIMLIB/C++, mapování na Store (vstup a výstup n žetonů), Process pro loď a kontejner,
-generování kontejnerů postupně po vykládce, odvoz vlakem jako min(fronta, B).
-Co sem nepatří: výpis kódu.
+### 3.1 Rozsah a zjednodušenia
 
-### 3.6 Verifikace a validita
-- Verifikace: Littleův zákon na plochu (počet = příchod × doba), obsazení kotvišť a jeřábů v základním běhu,
-  kontrola, že fronta na vlak v základním běhu neroste v čase.
-- Validita: srovnání základního běhu s reporty (doba ležení, zaplnění plochy), argumentace, proč model
-  odpovídá reálnému systému a kde se neshoduje.
+Model pokrýva iba importný tok: príchod lode, vykládku, colné konanie, čakanie na zákazníka a odvoz. Základnou jednotkou je 1 TEU, pričom predpokladáme 1 TEU = 1 kontajner = 1 pohyb žeriavu. Všetky časy sú v hodinách.
 
----
+- **Export a prázdne kontajnery** tvoria konštantnú záťaž plochy. Pre import vyhradzujeme 50 % kapacity plochy, teda 48 800 TEU.
+- **1 TEU = 1 kontajner.** Veľkú časť kontajnerov tvoria v skutočnosti 40-stopové kontajnery (2 TEU), takže skutočný počet pohybov žeriavu je nižší ako počet TEU.
+- **Loď prináša naraz N TEU.** Miesto na ploche si loď rezervuje už na začiatku vykládky a kontajnery vzniknú naraz až po jej skončení. Skutočný **podiel vyloženej kapacity lode** nepoznáme, preto N kalibrujeme (kapitola 3.4).
+- **Počet žeriavov na loď** je pevný: 4 pre oceánsku loď a 2 pre feeder. Loď sa začne vykladať, až keď je voľný celý tento počet žeriavov. Ide o náš odhad, pretože reálne prideľovanie žeriavov sme nenašli. Toto zjednodušenie môže mierne skresliť dobu obratu lodí.
+- **Stroje na ploche a brána** nie sú modelované, pretože sa zameriavame na colné konanie a plochu.
+- **Colná kontrola je len čakanie**, ktorého dĺžka závisí od pruhu. Kapacitu skenerov ani tímov fyzickej kontroly nemodelujeme, pretože tieto údaje nie sú dostupné. **Neskúmame teda úzke miesto colnej inšpekcie, ale vplyv dĺžky colného konania na systém.**
+- **Čakanie na zákazníka** predstavuje čas od skončenia colného konania po odvoz (doklady, objednanie dopravy, príjazd kamiónu alebo zaradenie do vlaku). Modelujeme ho exponenciálnym rozdelením so stredom odvodeným z doby ležania a upraveným kalibráciou.
+- **Kritický stav** nastáva pri obsadenosti importnej plochy aspoň 80 %, teda 39 040 TEU. Vtedy novo zakotvená loď nezačne vykladať, drží kotvisko a čaká, kým obsadenosť neklesne pod prah. Zároveň sa čakanie kontajnera na zákazníka predĺži 1,25-krát kvôli **reshufflingu**, ktorý reprezentuje pomalší výdaj kontajnerov z preplnenej plochy.
+- **Odvoz:** kamión odváža 1 TEU a odchádza ihneď. Vlak odváža 75 TEU a kontajnery čakajú na ploche, kým sa súprava nenaplní. Kapacitu vlaku sme odhadli na 50 prepravných jednotiek pri maximálnej dĺžke vlaku 750 m [2], čo pri 1,5 TEU na jednotku [12] dáva 75 TEU.
+- **Príchody lodí** sú náhodné s exponenciálnymi intervalmi, ktorých stred vychádza z ročných počtov zastavení. Predpokladáme rovnomerné rozloženie počas celého roka.
+
+### 3.2 Petriho sieť
+
+![Petriho sieť modelu](images/petriho_siet.png)
+
+Petriho sieť opisuje tri procesy: generátor lodí, loď a kontajner. Generátory vytvárajú oceánske a feeder lode. Loď zaberie kotvisko, overí obsadenosť plochy, rezervuje miesto na ploche a potrebný počet žeriavov, vyloží sa a uvoľní kotvisko aj žeriavy. Každý vyložený kontajner prejde jedným z colných pruhov, čaká na zákazníka a odchádza kamiónom alebo vlakom, čím uvoľní miesto na ploche.
+
+V Petriho sieti je reshuffling samostatný prechod Exp(24,5 h), teda 25 % z čakania na zákazníka Exp(98 h). V implementácii je to násobok 1,25 tohto čakania. Obe riešenia majú rovnakú strednú hodnotu.
+
+### 3.3 Parametre
+
+| Prvok | Hodnota v modeli | Odvodenie | Typ |
+| --- | --- | --- | --- |
+| Príchody oceánskych lodí | Exp(33,06 h) | 8 760 h / 265 zastavení [1] | výpočet zo zdroja |
+| Príchody feeder lodí | Exp(17,59 h) | 8 760 h / 498 zastavení [1] | výpočet zo zdroja |
+| Kotviská | 6 | [2] | zdroj |
+| Nábrežné žeriavy | 21 | [2] | zdroj |
+| Žeriavy na loď (k) | 4 oceán, 2 feeder | vlastný odhad | hypotéza |
+| Kapacita plochy pre import | 48 800 TEU | 50 % z 97 600 TEU [3] | hypotéza |
+| Prah kritického stavu | 80 %, teda 39 040 TEU | nižšia z hodnôt 80 až 85 % [9] | odvodené zo zdroja |
+| Import na zastavenie (N) | 4 256 TEU oceán, 350 TEU feeder | ročný import približne polovica prekládky [1] | kalibrácia |
+| Doba vykládky | U(34,3; 39,3) h oceán, U(5,6; 6,5) h feeder | N / (k x 31,0) až N / (k x 27,1) [8] | výpočet |
+| Podiel pruhov v základnom scenári | zelený 86 %, žltý 9,5 %, červený 4,5 % | priemer EÚ [10], zelený je zvyšok | zdroj |
+| Doba v zelenom pruhu | U(1; 3) h | spracovanie colného vyhlásenia | hypotéza |
+| Doba v žltom pruhu | U(2; 24) h | niekoľko hodín až pracovný deň [13] | zdroj |
+| Doba v červenom pruhu, sken | U(8; 36) h | žltý pruh a čas navyše [13], [15] | odvodené zo zdroja |
+| Doba v červenom pruhu, fyzická kontrola | U(24; 72) h | jeden až dva dni navyše [13], dva dni [15] | odvodené zo zdroja |
+| Delenie červeného pruhu | 70 % sken, 30 % fyzická kontrola | bez zdroja | hypotéza |
+| Koeficient dĺžky kontroly | 1,0 až 2,8, iba žltý a červený pruh | scenáre experimentov | parameter experimentu |
+| Čakanie na zákazníka | Exp(98 h) | prvý odhad Exp(137,04 h) = 5,71 dňa [6] | kalibrácia |
+| Reshuffling | 1,25-násobok čakania na zákazníka v kritickom stave | vlastný odhad | hypotéza |
+| Podiel odvozu | vlak 35 %, kamión 65 % | [7], rok 2022 | zdroj |
+| Kapacita vlaku | 75 TEU | 50 jednotiek na 750 m [2], 1,5 TEU na jednotku [12] | odvodené zo zdroja |
+| Kapacita kamiónu | 1 TEU | 1 TEU = 1 kontajner | zjednodušenie |
+| Zahrievanie, meraná doba, replikácie | 720 h, 8 760 h, 25 behov | seed = 1000 + 10 x číslo replikácie | voľba |
+
+### 3.4 Kalibrácia
+
+Základný scenár má zodpovedať reálnej prevádzke terminálu. Prvé odhady zo zdrojov dávali výsledky, ktoré realite nezodpovedali, preto sme dve hodnoty upravili. Odchýlky sú spôsobené hlavne našimi hypotézami a zjednodušeniami modelovaného systému. Po kalibrácii sme hodnoty v experimentoch už nemenili.
+
+| Hodnota | Prvý odhad | Po kalibrácii | Dôvod úpravy |
+| --- | --- | --- | --- |
+| Import na zastavenie, oceán | 8 232 TEU (50 % kapacity lode [4]) | 4 256 TEU | ročný import zodpovedá približne polovici prekládky |
+| Import na zastavenie, feeder | 550 TEU (50 % kapacity lode [5]) | 350 TEU | rovnako ako vyššie |
+| Čakanie na zákazníka | Exp(137,04 h) | Exp(98 h) | celkový čas TEU na ploche zodpovedá reálnej dobe ležania |
+
+**Import na zastavenie.** Pri prvom odhade by ročný import dosiahol 265 x 8 232 + 498 x 550 = 2 455 380 TEU, teda 89 % celej prekládky terminálu za rok 2025. To je v rozpore s predpokladom, že import tvorí približne polovicu prekládky. Hodnoty N sme preto znížili tak, aby ročný import dosiahol 265 x 4 256 + 498 x 350 = 1 302 140 TEU, čo je 47,1 % prekládky.
+
+**Čakanie na zákazníka.** Doba ležania 5,71 dňa je celý čas kontajnera na ploche, teda vrátane colného konania a nakládky. V modeli navyše loď rezervuje miesto na ploche pre všetky svoje TEU už na začiatku vykládky. Vážený priemer času od rezervácie po vznik kontajnera je približne 32,7 h. Pri pôvodnej hodnote by tak TEU v modeli blokovalo plochu približne 175 h, teda 7,3 dňa, čo je výrazne viac ako v skutočnosti. Čakanie na zákazníka sme preto znížili na 98 h. Celkový čas TEU na ploche je potom 32,7 h + 4,3 h (clo) + 98 h + približne 1 h (vlak a reshuffling), teda približne 136 h = 5,7 dňa, čo zodpovedá reálnej dobe ležania.
+
+### 3.5 Implementácia
+
+Model je napísaný v C++ s knižnicou SIMLIB. Prekladá sa príkazom `make` a experimenty sa spúšťajú príkazom `make run`. Výsledky sa ukladajú do súborov `experimenty_clo.csv` a `casova_rada_plocha.csv`, grafy vytvára skript `graph_maker.py`.
+
+- **Zdroje** sú objekty `Store`: kotviská (kapacita 6, s frontou lodí na rejde), žeriavy (21) a plocha (48 800 TEU). Proces si zaberie `n` miest pomocou `Enter` a vráti ich pomocou `Leave`. Ak miesta nie sú voľné, čaká vo fronte.
+- **Loď** je proces. Zaberie kotvisko, a ak je plocha v kritickom stave, čaká vo fronte blokovaných lodí. Potom zaberie miesto na ploche pre všetky svoje TEU, zaberie potrebný počet žeriavov, počká dobu vykládky a uvoľní kotvisko aj žeriavy. Nakoniec vytvorí proces `Kontejner` pre každé TEU. Miesto na ploche ostáva obsadené, kým kontajnery neodídu.
+- **Kontajner** je proces. Náhodne sa priradí do colného pruhu a počká príslušnú dobu (pri žltom a červenom pruhu vynásobenú koeficientom scenára). Potom čaká na zákazníka a odíde kamiónom alebo vlakom, čím uvoľní miesto na ploche.
+- **Blokovanie lodí:** pri obsadenosti plochy aspoň 80 % sa loď vloží do fronty a uspí (`Passivate`). Pri každom uvoľnení plochy sa skontroluje, či obsadenosť klesla pod prah, a ak áno, čakajúce lode sa prebudia. Každá loď podmienku po prebudení overí znova. Počas čakania loď drží kotvisko.
+- **Reshuffling:** ak je plocha v kritickom stave v okamihu, keď kontajner začína čakať na zákazníka, jeho čakanie sa predĺži 1,25-krát.
+- **Vlak:** kontajnery určené pre vlak čakajú vo fronte, kým ich nie je 75. Posledný kontajner prebudí ostatné a uvoľní 75 TEU naraz. Kamión uvoľní 1 TEU ihneď.
+- **Príchody lodí** vytvárajú dva generátory (oceánske a feeder lode) s exponenciálnymi intervalmi.
+- **Štatistiky:** `Stat` pre trvania (doba obratu lode, doba colného konania, doba blokovania lode plochou), `Histogram` pre dobu ležania kontajnera a `TStat` pre stavy v čase (obsadenosť plochy, kotvísk a žeriavov a podiel času v kritickom stave). Čakanie na rejde sa meria štatistikou fronty kotvísk a zahŕňa iba lode, ktoré čakať museli.
+- **Experimenty:** rovnaké seedy vo všetkých scenároch zabezpečujú porovnateľnosť scenárov. Po zahrievaní sa štatistiky vynulujú. Pre scenáre 1, 4 a 6 sa z prvej replikácie ukladá časový priebeh obsadenosti plochy s krokom 24 h.
+
+### 3.6 Verifikácia a validácia
+
+**Verifikácia**
+
+- Maximálna obsadenosť plochy je vo všetkých behoch najviac 88,7 %. To zodpovedá teoretickému maximu: loď môže začať vykládku pri obsadenosti tesne pod prahom (39 039 TEU) a pridá najviac 4 256 TEU, teda (39 039 + 4 256) / 48 800 = 88,7 %. Pravidlo blokovania teda funguje a plocha sa nemôže preplniť.
+- Pri ladení sme používali behy s 5 replikáciami a sledovali časový priebeh obsadenosti plochy, ktorý ukazuje očakávané skoky pri vykládke lodí a postupný pokles pri odvoze.
+
+**Validácia**
+
+- Príchody lodí, počty kotvísk a žeriavov a výkon žeriavov vychádzajú priamo z údajov o termináli.
+- Ročný import v modeli je 1,30 mil. TEU, čo je 47,1 % prekládky terminálu za rok 2025.
+- Celkový čas TEU na ploche je približne 5,7 dňa, čo zodpovedá reálnej dobe ležania 5,71 dňa [6].
+- V základnom scenári je terminál v kritickom stave 1,2 % roka a loď kvôli ploche čaká v priemere 0,17 h. Terminál teda pri bežnom colnom režime pracuje bez výrazného obmedzenia vykládky, čo považujeme za realistické.
+- Prah kritického stavu 80 % zodpovedá nižšej z hodnôt využitia plochy, pri ktorých podľa [9] výrazne klesá výkon terminálu (80 až 85 %).
+
+Obmedzenia validity: model neobsahuje export, preto je vyťaženie kotvísk a žeriavov nižšie ako v skutočnosti. Závery preto platia iba pre importnú časť terminálu.
 
 ## 4 Experimenty
 
-Co sem patří: pro každý experiment protokol – cíl, změněný parametr, počet běhů a délka,
-výsledky (tabulka nebo graf), dílčí závěr. Změň vždy jen jeden parametr.
+### 4.1 Postup experimentovania
 
-### 4.1 Postup a metriky
-Metriky: doba ležení, zaplnění plochy, fronta lodí na rejdě / doba blokování vykládky.
-Počet replikací, délka běhu, zahřívací fáze, interval spolehlivosti.
+Cieľom experimentov je zistiť, ako postupné sprísňovanie colných kontrol ovplyvní plochu a lode. Pripravili sme 6 scenárov. V každom ďalšom scenári rastie podiel kontajnerov v žltom a červenom pruhu a zároveň sa predlžuje doba kontroly v týchto pruhoch. Ostatné parametre modelu sú vo všetkých scenároch rovnaké.
 
-### 4.2 Základní běh
-Výsledky se základními parametry a srovnání s reporty (viz 3.4 a 3.6).
+| Scenár | Zelený | Žltý | Červený | Koeficient dĺžky kontroly |
+| --- | --- | --- | --- | --- |
+| 1 Priemer EÚ (základný) | 86 % | 9,5 % | 4,5 % | 1,0 |
+| 2 Mierne sprísnenie | 78 % | 15 % | 7 % | 1,3 |
+| 3 Zvýšené kontroly | 68 % | 22 % | 10 % | 1,6 |
+| 4 Stredné restrikcie | 55 % | 30 % | 15 % | 2,0 |
+| 5 Vysoké restrikcie | 40 % | 40 % | 20 % | 2,4 |
+| 6 Kritické restrikcie | 25 % | 50 % | 25 % | 2,8 |
 
-### 4.3 Experiment 1 – Jeřáby
-Počet jeřábů (označení místa Jeřáby) a k.
+Scenáre 2 až 6 sú hypotetické. Nepredstavujú predpoveď skutočného vývoja, ale postupne rastúcu záťaž, na ktorej sledujeme reakciu terminálu.
 
-### 4.4 Experiment 2 – Dvě oceánské lodě naráz
-T1 vydá dvě lodě současně (shluk příjezdů).
+Každý scenár sme spustili v 25 replikáciách po 8 760 h (po 720 h zahrievania). Všetky uvedené výsledky sú priemerom 25 replikácií. Sledujeme dobu ležania kontajnera, priemernú a maximálnu obsadenosť plochy, podiel času v kritickom stave a dobu blokovania lode plnou plochou. Doba blokovania je priemer cez všetky lode, teda aj tie, ktoré čakať nemuseli.
 
-### 4.5 Experiment 3 – Doba vyzvednutí
-Střední hodnota T20, ověření přes Littleův zákon.
+### 4.2 Obsadenosť plochy a kritický stav
 
-### 4.6 Experiment 4 – Odvoz
-Pravděpodobnosti T21 / T22 (kamion × vlak) a dávka B.
+![Obsadenosť plochy a podiel času v kritickom stave](images/storage_area_during_emergency.png)
 
-### 4.7 Experiment 5 – Shlukování příjezdů
-Rozvrh plus zpoždění místo Poissonova procesu v T1 a T5.
+Grafy zobrazujú priemernú a maximálnu obsadenosť importnej plochy a podiel času v kritickom stave v jednotlivých scenároch.
 
-### 4.8 Experiment 6 – Celní kontrola (hlavní otázka studie)
-Změna podílů pruhů (T9 až T11), rozdělení červeného pruhu (T14 / T15), kapacity ms a mr,
-případně pravděpodobnost q (žlutá → červená).
-Vyhodnoť dobu ležení, zaplnění plochy a blokování vykládky.
+- **Priemerná a maximálna obsadenosť:** Priemerná obsadenosť rastie zo 41,9 % v základnom scenári na 54,0 % v scenári 6, teda o 12,1 percentuálneho bodu. Mierny pokles na 41,5 % v scenári 2 je v rozsahu náhodného kolísania. Maximálna obsadenosť je vo všetkých scenároch 87,0 až 88,7 %. Plocha teda vo všetkých scenároch počas špičiek prekračuje prah 80 %, no nikdy sa nezaplní, pretože pravidlo blokovania pozastaví vykládku lodí, kým odvoz neuvoľní miesto.
+- **Čas v kritickom stave:** V scenároch 1 a 2 strávi terminál v kritickom stave 1,23 % a 1,27 % roka (108 h a 112 h), v scenároch 3 a 4 1,98 % a 2,86 % roka (174 h a 251 h). V scenári 5 podiel vzrastie na 5,37 % (470 h) a v scenári 6 na 10,05 % roka (880 h), teda približne 37 dní ročne.
 
-### 4.9 Shrnutí experimentů
-Tabulka: experiment, změna, vliv na metriky. Bez interpretace, ta patří do závěru.
+Hoci priemerné zaplnenie skladovej plochy rastie vplyvom colných kontrol len mierne, zo 41,9 % na 54,0 %, čas strávený v kritickom režime nad 80 % kapacity stúpne viac než osemnásobne, zo 108 h (1,23 % roka) na 880 h (10,05 % roka). Do úrovne stredných reštrikcií zostáva terminál odolný, kritické preťaženie neprekročí 2,86 % roka (251 h) a maximálne zaplnenie je vo všetkých režimoch obmedzené na približne 87–88,7 % pozastavením vykládky. Pri vysokých a kritických reštrikciách však dlhšie zdržanie zásielok bráni uvoľneniu plochy medzi príchodmi lodí a prístav sa počas viac než desatiny roka potýka s preťažením skladu.
 
----
+### 4.3 Doba ležania a blokovanie lodí
 
-## 5 Závěr
+![Doba ležania a blokovanie lodí plnou plochou](images/teu_customs_conseq.png)
 
-Co sem patří: odpovědi na otázky z 1.2, přehledně a věcně. Bez osobních poznámek a bez hodnocení vlastní práce.
+Grafy zobrazujú priemernú dobu ležania kontajnera a priemernú dobu, počas ktorej loď na kotvisku čaká na uvoľnenie plochy.
 
-### 5.1 Hlavní zjištění
-Vliv zpřísnění kontrol na dobu ležení, plochu a blokování lodí s čísly z kap. 4.
+- **Doba ležania:** Priemerná doba ležania rastie zo 103,3 h (približne 4,3 dňa) v základnom scenári na 141,4 h (približne 5,9 dňa) v scenári 6, teda o 38,1 h (36,9 %). Pri miernom sprísnení je nárast malý, v scenári 2 iba 2,5 h.
+- **Blokovanie lodí:** V scenároch 1 a 2 je priemerné zdržanie lode kvôli plnej ploche zanedbateľné (0,17 h a 0,16 h) a do scenára 4 neprekročí 0,50 h. V scenári 5 dosiahne 0,98 h a v scenári 6 2,38 h, teda 14-krát viac ako v základnom scenári. Pri 763 zastaveniach ročne to predstavuje približne 1 800 h zdržania lodí ročne.
 
-### 5.2 Doporučení k investicím
-Která investice má největší efekt a podle čeho (odkaz na konkrétní experimenty).
+Sprísňovanie colných kontrol plynulo predlžuje priemernú dobu zotrvania kontajnerov na ploche z východiskových 103,3 h pri priemere EÚ až na 141,4 h pri kritických restrikciách (+37 %). Terminál Baltic Hub dokáže tento nárast bez výrazného narušenia prevádzky absorbovať až po úroveň stredných restrikcií, keď priemerné blokovanie vykládky lodí plnou plochou neprekročí 0,50 h oproti základným 0,17 h. Za touto hranicou sa však kapacitná rezerva vyčerpá a zdržanie lodí pri móle prudko vzrastie na 0,98 h pri vysokých a 2,38 h pri kritických restrikciách (štrnásťnásobok východiskového stavu), čo ukazuje, že na extrémne colné opatrenia už prístav pripravený nie je.
 
-### 5.3 Omezení studie
-Hlavní zjednodušení a hypotézy, které mohou výsledek ovlivnit (např. pesimistické sčítání doby zákazníka,
-nepřítomnost přechodu žlutá → červená, hypotézy bez zdroje).
+## 5 Záver
 
-### 5.4 Co by se dalo zjistit dál
-Další otázky, které studie otevřela (přechod žlutá → červená, export a prázdné kontejnery,
-stroje na ploše a brána, rozdělení doby vyzvednutí z reálných dat).
+Štúdia skúmala pripravenosť európskeho kontajnerového terminálu na sprísnenie colných podmienok na modeli importnej časti terminálu Baltic Hub. Porovnali sme šesť scenárov od priemeru EÚ po kritické reštrikcie.
 
----
+1. Priemerná doba ležania importného kontajnera sa predĺži zo 103,3 h na 141,4 h (o 37 %), takmer výlučne kvôli dlhšiemu colnému konaniu. Priemerná obsadenosť plochy vzrastie z 41,9 % na 54,0 %.
+2. Čas v kritickom stave (obsadenosť nad 80 %) vzrastie viac než osemnásobne, zo 108 h (1,23 % roka) na 880 h (10,05 % roka, približne 37 dní).
+3. Priemerné blokovanie vykládky lode plnou plochou vzrastie zo 0,17 h na 2,38 h, teda 14-násobne, čo pri 763 zastaveniach predstavuje približne 1 800 h zdržania lodí ročne.
 
-## Literatura
-Všechny zdroje z 1.1 a z tabulky v 3.3, každý s odkazem a datem přístupu.
+Na mierne sprísnenie, zvýšené kontroly a stredné reštrikcie (scenáre 2 až 4) je terminál pripravený. Čas v kritickom stave neprekročí 2,86 % roka a priemerné blokovanie lode zostáva najviac 0,5 h. Pozastavenie vykládky pri plnej ploche vo všetkých scenároch udrží maximálnu obsadenosť pod 89 %, takže plocha sa nikdy nezaplní úplne.
 
-------------------------------------------------------------------------------------
+Pri vysokých reštrikciách (scenár 5) sa kapacitná rezerva plochy začína vyčerpávať. Čas v kritickom stave sa takmer zdvojnásobí na 5,37 % roka a blokovanie lode stúpne na takmer hodinu. Na kritické reštrikcie (scenár 6) terminál pripravený nie je.  
+Terminál strávi v kritickom stave desatinu roka a lode čakajú na vykládku 14-krát dlhšie ako v základnom stave. Takéto opatrenia by terminál bez navýšenia kapacity plochy alebo zrýchlenia odvozu nezvládol.
+Závery platia pre importnú časť terminálu a pri zjednodušeniach z kapitoly 3.1. Model by bolo možné rozšíriť o:
 
-# MR poznamky
+- obmedzenú kapacitu colnej inšpekcie, pri ktorej by kontrolované kontajnery čakali vo fronte na kontrolu,
+- export a nakládku lodí, ktoré s importom zdieľajú skladovú plochu aj manipulačnú techniku,
+- explicitné modelovanie reshufflingu a kapacity odvozu (kamióny, železnica) namiesto zjednodušeného predĺženia čakania na zákazníka.
 
-- T3 bol slávnostne otvorený v júni 2025 a v plnej prevádzke od novembra 2025.
-- Dalej predpokladam, ze 1TEU = 1kontajner.
+## Literatúra
 
-- Dolezite je si uvedomit, ze nie cela kapacita lode (TEU) sa vylozi pri zastaveni v pristave,
-  nenasiel som vsak ziadne ciselne hodnoty, takze neviem nikjako odhadnut kolko% z toho sa vylozi - odhad 50%
-- To kolko zeriavov potrabuje na vykladku dany typ lode som tiez nikde nenasiel, vymysleli sme si to,
-  neviem ci by nebolo lepsie spravit, ze potrebuja aspon jeden a moze zozrat max to cislo co sme si pre
-  kazdy vymysleli. Takto totizto nemoze byt lod vykladana, ak nie je volny presny pocet zeriavov.
-  Moze to byt zjednodusenie, no zasadne to neodrza podla mna realitu a mzoe to skreslit vysledky
-- Cakanie na zakaznika a doba lezania (dwll time) nie je ta ista ciselna hodnota.
-  Doba ležania je celý čas od vyloženia kontajnera z lode po jeho odvoz z terminálu.
-  Zahŕňa teda clo, čakanie na zákazníka aj nakládku! Preto Exp(119h) by malo byt znizene o dobu clenia, ak to
-  chceme modelovat tak ako to mame
-- reshuffeling spomaluje dobu vykladky, nie cakanie na zakaznika tak ako to modelujeme teraz
+[1] Marine Poland: Baltic Hub: 23% increase in throughput recorded in 2025. https://www.marinepoland.com/baltic-hub-23-increase-in-throughput-recorded-in-2025-2292
 
-## Nasledujuce ciselne udaje zrdojov sa vztahuju ku roku 2025 (idealne november a neskor)
+[2] PSA International: Baltic Hub, profil terminálu. 2026. https://www.globalpsa.com/wp-content/uploads/2026/04/BALTIC-HUB.pdf
 
-Za rok spracoval 763 vessel: 265 were deep-sea vessels, 498 other - v nasom priapde feeders
-Kedze rok ma 8760hodin, tak toto su casy spracovania: 33,06 h, 17,59 h
-Ide o priemer za celý rok a predpokladá sa rovnomerné rozloženie príchodov!
-T3 fungoval naplno až od novembra 2025, takže v druhej polovici roka mohlo lodí chodiť viac, ale jebeme na to.
-https://www.marinepoland.com/baltic-hub-23-increase-in-throughput-recorded-in-2025-2292
+[3] Baltic Hub: Terminal Specifications. https://baltichub.com/en/terminal-specifications
 
-PSA (vlastnik Baltci Hub) uvadza kontajnerové kotviská: 6, dĺžku nábrežia 2 017 m, nábrežné žeriavy: 21
-https://www.globalpsa.com/wp-content/uploads/2026/04/BALTIC-HUB.pdf
+[4] Baltic Hub: Albatros, new ocean service at Baltic Hub. https://baltichub.com/en/news/albatros-new-ocean-service-at-baltic-hub
 
-Toto je oficialna baltichub stranka, kde som sa preklikal ku ciselnym udajom prevseliake picoviny ako: pocet roznych typov zeriavov,
-kolaji... a hlaven STORAGE CAPACITY 97 600TEU - berieme 50% pretoze neriesime export a prazdne kontajnery
-https://baltichub.com/en/terminal-specifications
+[5] Baltic Hub: New ONE service in Gdańsk. 9. 9. 2025. https://baltichub.com/en/news/new-one-service-in-gdansk
 
-Kapacity lodi (oceanskych aj feederov), ktore kotvia v pristave su rozne, nasiel som udaj o nejakej velkej ktora ma vyse 24 000 TEU,
-ale tetno zdroj vyzera viac doveryhodne a je nieco medzi tym, co mame v PS a maximom: 
-oceanska lod = 16 464 TEU
-feeder = 1 100 TEU
-https://baltichub.com/en/news/albatros-new-ocean-service-at-baltic-hub
-https://baltichub.com/en/news/new-one-service-in-gdansk
+[6] Baltic Hub: Týždenný prehľad, týždeň 08 (doba ležania kontajnerov). https://baltichub.com/storage/uploads/28a110bc52376a87315903050b0a5371/week08-1.pdf
 
-Pri hladani ciselnych udajov pre dobu vykladky jednotlivych lodi som nenasiel ziadne udaj vseobece, nie este to pre rok 2025.
-Calude sa vsak snazil nieco cookovat z alesovych zdrojov:
-V tomto clanku z roku 2025 je uvedeny vykon zeriavov pred a po zmene kotvenia: 27,1 pohyb/hodina; 31,0 pohyb/hodina
-Vedeli by sme to nejako prepocitat na nase cisla, ak ales bude suhlasit s tym, co tu mam napisane, aby sme mali aspon priblizny prehlad.
-Znovu vsak vychadzame z predpokladu, ze 1 TEU = 1 kontajner = 1 pohyb
-https://mostwiedzy.pl/pl/publication/download/1/simulation-based-approach-to-a-more-efficient-handling-strategy-for-a-container-terminal-storage-yar_98781.pdf
+[7] Baltic Hub: Annual Sustainability Report 2022. https://baltichub.com/storage/uploads/fb3ed336b3b27217fef7fb7921ba4f9a/BH-2022-EN-final.pdf
 
-Podľa Európskej komisie pri importe podlieha dokladovej kontrole približne 5 % colných vyhlásení a fyzickej kontrole približne 3,2 %.
-Tento dokument je vsak z roku 2020, takze ak mame cisla pouzite v PS podlozene nejakym novsim dokumentom, tak mozeme pouzit to, inak
-sa mozeme skusit drzat tohoto a cisla aj tak budeme skusat upravit pri jednotlivych simulaciach.
-https://taxation-customs.ec.europa.eu/system/files/2020-10/201028_single_window_impact.pdf
-Nakoniec sme pouzili hodnoty z tohoto zdroju:
-https://www.pravst.unist.hr/Portals/0/adam/ContentBlocks/6iQddcCofkib6ZVk9lB9sg/Body/014.-Ladislav-Hrabcak-Martin-Jurasek-327-342.pdf
+[8] Simulation-based approach to a more efficient handling strategy for a container terminal storage yard. Most Wiedzy. https://mostwiedzy.pl/pl/publication/download/1/simulation-based-approach-to-a-more-efficient-handling-strategy-for-a-container-terminal-storage-yar_98781.pdf
 
-Nikde som sa nedopatral k informacii v akom pomere sa rozdeluje zelena, zlta a cervena linka.
-Rovnako som nenasiel ani to, v akom pomere sa rozdeluje cervena linka na sken a kontrolu.
-Nakoniec sa drzim hodnot 70:30, ktore sme odhadli len tak lebo preco nie - hypoteza.
+[9] WIERSMA, S.: Limiting the Performance Loss of an RTG Container Terminal with a Highly Utilized Storage Yard. Diplomová práca, TU Delft, 2023. https://repository.tudelft.nl/file/File_1a60914d-c008-4893-ad06-4ffdba3d58ef?preview=1
 
-Nenasiel som nikde, kolko moze trvat zelena, zlta a cervena kontrola. Mozeme to uviest ako hypotezu, tie casy co su tam, sme nejako
-ziskali cez vikend poacas hovoru. Jednu vec co som vsak nasiel je:
-  V tonto texte colnik hovori, ze fyzicka kontrola kontajneru na 100% by tvala v pohode aj 2 dni. Dalej pvoedal, ze kovli modernym skenom to za 2-3miunty zoskenuju,
-  ale potom nejaku neurcitu dobu trva zhodnotenie, ci je vsetko ok. Je z roku 2018 tho. 
-  https://radiogdansk.pl/wiadomosci/2018/01/15/przeswietla-kontenery-i-poinformuja-czy-jest-w-nich-kontrabanda-nowoczesne-skanery-w-gdanskim-i-gdynskim-porcie/
-Nakoniec sme sa rozhodli pre hodnoty podla tychto linkov. Nevztahuju sa k Gdansku ale je to podlozene niecim.
-Zelena: Par hodin 
-https://ntl-forwarding.com/en/blog/eu-customs-clearance-time-germany-poland
-Zlta: Do dna
-https://celna24.pl/en/customs-offices/PL322080
-Cervena: zlta + 1/2 dni
-https://celna24.pl/en/customs-offices/PL322080
+[10] HRABČÁK, L., JURAŠEK, M.: Customs Control in the E-Commerce Era. Zborník konferencie Law, Legality, Justice and Jurisprudence, 2025, s. 327-342. https://www.pravst.unist.hr/Portals/0/adam/ContentBlocks/6iQddcCofkib6ZVk9lB9sg/Body/014.-Ladislav-Hrabcak-Martin-Jurasek-327-342.pdf
 
-Dobu lezania som nasiel ako trojmesacny priemer z tohoto datasheetu ci co to je za sracku. Nema to uvedeny rok.
-Dobe lezania = 5.71 dna
-https://baltichub.com/storage/uploads/28a110bc52376a87315903050b0a5371/week08-1.pdf
-Dalej som vsak nasiel toto:
-Svetová banka, LPI 2023, Poľsko import: doba ležania v prístave má priemer 10,3 dňa a medián 6,4 dňa. Platí za celé Poľsko, nie za Gdańsk.
-https://lpi.worldbank.org/import-delays
-Nakoniec sme pouzili 5.71 dna podla tohoto zdroja:
-https://baltichub.com/storage/uploads/28a110bc52376a87315903050b0a5371/week08-1.pdf
+[11] Svetová banka: Logistics Performance Index 2023, Import delays. https://lpi.worldbank.org/import-delays
 
-Co sa spomalenia kvoli reshufellingu tyka, tak nasiel som len tuto diplomovku z TU Delft, ktora uvadza spomalenie jednotlivych typov zeriavov pri roznych zaplneneiach odkladacej plochy ako znizenia poctu poybov/hodina.
-https://repository.tudelft.nl/file/File_1a60914d-c008-4893-ad06-4ffdba3d58ef?preview=1
-Mozno z toho vieme nieco matematicky odvodit, nemyslim si, ze uvedenych 25% je close engouh guess.
-Nakoniec sme zjednodusili tak, ze pouzivame dwell time aj napriek tomu, ze zahrna dobu vykladky a clenia.
-Dobu reshuffelingu sme odvodili ako hypotzu - 25% dwell time - Exp(34.26).
+[12] Európska komisia: Freight logistics, Lot 2: Combined transport. 2015. https://transport.ec.europa.eu/system/files/2016-09/2015-01-freight-logistics-lot2-combined-transport.pdf
 
-Odvoz kontajnerov je podla tejto stranky z roku 2025 v pomere 35:65
-https://baltichub.com/storage/uploads/fb3ed336b3b27217fef7fb7921ba4f9a/BH-2022-EN-final.pdf
+[13] celna24.pl: Gdańsk OC Terminal Kontenerowy (PL322080). https://celna24.pl/en/customs-offices/PL322080
 
-Rovnako by sme vedeli nejako zdovodnit hypotezu, kolko TEU odnesie kamion/vlak podla tycht odkazov.
-Nikde to nie je uvedene presne a chat to z toho vie cca matematicky odvodit. Tie dokumenty su moc dlhe, takze
-sa mu to nechce citat a mne tiez nie :P
-https://transport.ec.europa.eu/system/files/2016-09/2015-01-freight-logistics-lot2-combined-transport.pdf
-https://www.globalpsa.com/wp-content/uploads/2026/04/BALTIC-HUB.pdf
-Nakoniec sme pre kamion pouzili 1 TEU  pre vlak 75 TEU podla:
-https://transport.ec.europa.eu/system/files/2016-09/2015-01-freight-logistics-lot2-combined-transport.pdf
+[14] NTL Forwarding: EU customs clearance time, Germany and Poland. https://ntl-forwarding.com/en/blog/eu-customs-clearance-time-germany-poland
+
+[15] Radio Gdańsk: Prześwietlą kontenery i poinformują, czy jest w nich kontrabanda. 15. 1. 2018. https://radiogdansk.pl/wiadomosci/2018/01/15/przeswietla-kontenery-i-poinformuja-czy-jest-w-nich-kontrabanda-nowoczesne-skanery-w-gdanskim-i-gdynskim-porcie/
